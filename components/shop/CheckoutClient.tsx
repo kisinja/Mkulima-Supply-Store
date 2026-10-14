@@ -165,9 +165,9 @@ try {
 
 return (
 <div className="space-y-5">
-{/* FORM CARD /}
+{/* FORM CARD */}
 <div className="overflow-hidden rounded-2xl border border-green-100 bg-white shadow-sm">
-{/ HEADER */}
+{/* HEADER */}
 <div className="border-b border-green-100 bg-green-50 px-5 py-5">
 <h2 className="font-display text-xl font-semibold text-green-900">
 Delivery details
