@@ -141,27 +141,38 @@ export async function PATCH(
 
 export async function DELETE(
   _req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     await requireAdmin();
 
     const { id } = await params;
 
-    await prisma.product.update({
-      where:{
-        id,
-      },
-      data:{
-        isActive:false,
-      }
+    const orderCount = await prisma.orderItem.count({
+      where: { productId: id },
     });
 
-    return NextResponse.json({ success: true });
-  } catch (err) {
-    console.error(err); // Good to log in production too
+    // Has orders: keep the product row so order history stays intact
+    if (orderCount > 0) {
+      await prisma.product.update({
+        where: { id },
+        data: { isActive: false, featured: false },
+      });
+      return NextResponse.json({ success: true, mode: "archived" });
+    }
 
+    // No orders: safe to remove completely
+    await prisma.$transaction([
+      prisma.review.deleteMany({ where: { productId: id } }),
+      prisma.product.delete({ where: { id } }),
+    ]);
+
+    return NextResponse.json({ success: true, mode: "deleted" });
+  } catch (err) {
+    console.error(err);
     const msg = err instanceof Error ? err.message : "Server error";
-    return NextResponse.json({ error: msg }, { status: 500 });
+    const status =
+      msg === "Forbidden" ? 403 : msg === "Unauthorized" ? 401 : 500;
+    return NextResponse.json({ error: msg }, { status });
   }
 }
