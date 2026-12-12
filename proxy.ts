@@ -4,19 +4,17 @@ import { verifyToken } from '@/lib/auth'
 const ADMIN_ROUTES = ['/admin']
 const PROTECTED_ROUTES = ['/orders', '/checkout']
 
-// ✅ FIX: must be async
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
   const token = req.cookies.get('auth-token')?.value
 
-  const isAdminRoute = ADMIN_ROUTES.some(r => pathname.startsWith(r))
-  const isProtected = PROTECTED_ROUTES.some(r => pathname.startsWith(r))
+  const isAdminRoute = ADMIN_ROUTES.some((r) => pathname.startsWith(r))
+  const isProtected = PROTECTED_ROUTES.some((r) => pathname.startsWith(r))
 
   if (!isAdminRoute && !isProtected) {
     return NextResponse.next()
   }
 
-  // ✅ FIX: await verifyToken
   const payload = token ? await verifyToken(token) : null
 
   if (!payload) {

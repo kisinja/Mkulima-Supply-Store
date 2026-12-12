@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { showToast } from "@/components/ui/Toaster";
-import { useRouter } from "next/navigation";
 
 interface Category {
   id: string;
@@ -18,9 +17,12 @@ interface Product {
   emoji: string;
   badge: string | null;
   featured: boolean;
+  isActive: boolean;
   category: Category;
   images: string[] | null;
 }
+
+type StatusView = "active" | "archived";
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -28,20 +30,39 @@ export default function ProductsPage() {
   const [search, setSearch] = useState("");
   const [catFilter, setCatFilter] = useState("");
   const [stockFilter, setStockFilter] = useState("");
+  const [statusView, setStatusView] = useState<StatusView>("active");
   const [page, setPage] = useState(1);
-
-  const router = useRouter();
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const PER_PAGE = 10;
 
+  const loadProducts = useCallback(async () => {
+    try {
+      const r = await fetch(`/api/admin/products?status=${statusView}`);
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Failed to load products");
+      setProducts(d.products ?? []);
+    } catch (error) {
+      setProducts([]);
+      showToast(
+        error instanceof Error ? error.message : "Failed to load products",
+        "error",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [statusView]);
+
   useEffect(() => {
-    fetch("/api/admin/products")
-      .then((r) => r.json())
-      .then((d) => {
-        setProducts(d.products ?? []);
-        setLoading(false);
-      });
-  }, []);
+    void loadProducts();
+  }, [loadProducts]);
+
+  function changeStatusView(next: StatusView) {
+    if (next === statusView) return;
+    setLoading(true);
+    setPage(1);
+    setStatusView(next);
+  }
 
   const categories = useMemo(
     () => [...new Set(products.map((p) => p.category.name))].sort(),
@@ -68,27 +89,73 @@ export default function ProductsPage() {
   const totalPages = Math.ceil(filtered.length / PER_PAGE);
   const slice = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
 
-  const deleteProduct = async (productId: string) => {
+  const deleteProduct = async (product: Product) => {
+    if (busyId) return;
+
+    const ok = window.confirm(
+      `Delete "${product.name}"?\n\nIf it appears in existing orders it will be hidden from the shop instead, and those orders stay intact.`,
+    );
+    if (!ok) return;
+
+    setBusyId(product.id);
+
     try {
-      const response = await fetch(`/api/admin/products/${productId}`, {
+      const response = await fetch(`/api/admin/products/${product.id}`, {
         method: "DELETE",
       });
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || "Failed to delete product");
+        throw new Error(data.error || "Failed to delete product");
       }
 
-      // Optional: await response.json() if you want to use the success data
-      showToast("Product deleted successfully!", "success");
+      showToast(
+        data.mode === "archived"
+          ? "Product has existing orders, so it was hidden instead of deleted."
+          : "Product deleted successfully!",
+        "success",
+      );
 
-      router.refresh();
+      await loadProducts();
+      setPage(1);
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Something went wrong";
       showToast(message, "error");
+    } finally {
+      setBusyId(null);
     }
   };
+
+  const restoreProduct = async (product: Product) => {
+    if (busyId) return;
+
+    setBusyId(product.id);
+
+    try {
+      const response = await fetch(
+        `/api/admin/products/${product.id}/restore`,
+        { method: "POST" },
+      );
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to restore product");
+      }
+
+      showToast("Product restored and visible in the shop again.", "success");
+
+      await loadProducts();
+      setPage(1);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Something went wrong";
+      showToast(message, "error");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const stats = useMemo(
     () => ({
       total: products.length,
@@ -130,11 +197,40 @@ export default function ProductsPage() {
         </div>
       </div>
 
+      {/* Active / Archived switch */}
+      <div className="flex gap-1 mb-4 border-b border-gray-100">
+        {(
+          [
+            { key: "active", label: "Active" },
+            { key: "archived", label: "Archived" },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.key}
+            onClick={() => changeStatusView(tab.key)}
+            className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
+              statusView === tab.key
+                ? "border-[var(--green-600)] text-[var(--green-700)]"
+                : "border-transparent text-gray-400 hover:text-gray-700"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {statusView === "archived" && (
+        <p className="text-xs text-gray-500 mb-4">
+          Archived products are hidden from the shop. They are kept because they
+          appear in existing orders. Restore one to sell it again.
+        </p>
+      )}
+
       {/* Stats */}
       <div className="grid grid-cols-4 gap-3 mb-6">
         {[
           {
-            label: "Total products",
+            label: statusView === "active" ? "Total products" : "Archived",
             value: stats.total,
             color: "text-gray-900",
           },
@@ -209,9 +305,9 @@ export default function ProductsPage() {
           <thead className="bg-gray-50 border-b border-gray-100">
             <tr>
               {["Product", "Price (KES)", "Stock", "Category", "Badge", ""].map(
-                (h) => (
+                (h, i) => (
                   <th
-                    key={h}
+                    key={`${h}-${i}`}
                     className="px-4 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wide"
                   >
                     {h}
@@ -230,7 +326,9 @@ export default function ProductsPage() {
             ) : slice.length === 0 ? (
               <tr>
                 <td colSpan={6} className="py-12 text-center text-gray-400">
-                  No products found
+                  {statusView === "archived"
+                    ? "No archived products"
+                    : "No products found"}
                 </td>
               </tr>
             ) : (
@@ -253,7 +351,14 @@ export default function ProductsPage() {
                         )}
                       </div>
                       <div>
-                        <p className="font-medium text-gray-900">{p.name}</p>
+                        <p className="font-medium text-gray-900">
+                          {p.name}
+                          {!p.isActive && (
+                            <span className="ml-2 inline-flex px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-100 text-gray-500 align-middle">
+                              Archived
+                            </span>
+                          )}
+                        </p>
                         <p className="text-xs text-gray-400">{p.slug}</p>
                       </div>
                     </div>
@@ -286,12 +391,25 @@ export default function ProductsPage() {
                       >
                         ✏️
                       </Link>
-                      <button
-                        onClick={() => deleteProduct(p.id)}
-                        className="w-8 h-8 flex items-center justify-center rounded-md border border-gray-200 text-gray-400 hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-colors text-sm"
-                      >
-                        🗑️
-                      </button>
+                      {p.isActive ? (
+                        <button
+                          onClick={() => deleteProduct(p)}
+                          disabled={busyId === p.id}
+                          title="Delete product"
+                          className="w-8 h-8 flex items-center justify-center rounded-md border border-gray-200 text-gray-400 hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition-colors text-sm disabled:opacity-50"
+                        >
+                          🗑️
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => restoreProduct(p)}
+                          disabled={busyId === p.id}
+                          title="Restore product"
+                          className="px-2.5 h-8 flex items-center justify-center rounded-md border border-gray-200 text-gray-500 hover:text-[var(--green-700)] hover:border-[var(--green-400)] hover:bg-[var(--green-50)] transition-colors text-xs font-medium disabled:opacity-50"
+                        >
+                          Restore
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
