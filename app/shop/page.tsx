@@ -37,7 +37,7 @@ export default async function ShopPage({
 }) {
   const { category, search } = await searchParams
 
-  const where: Record<string, unknown> = {}
+  const where: Record<string, unknown> = {isActive:true}
   if (category) where.category = { slug: category }
   if (search) where.name = { contains: search, mode: 'insensitive' }
 
