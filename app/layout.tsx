@@ -70,9 +70,9 @@ export const metadata: Metadata = {
   verification: {
     google: "89xrs-Q2EEkybfPI-8aroMTs538-sZ6PhSdqmMTU_cg",
   },
-  other:{
-    "google-adsense-account":"ca-pub-6605189604076634"
-  }
+  other: {
+    "google-adsense-account": "ca-pub-6605189604076634",
+  },
 };
 
 export default function RootLayout({
@@ -83,11 +83,11 @@ export default function RootLayout({
   return (
     <html lang="en-KE">
       <head>
-        <Script
+        {/* <Script
           strategy="beforeInteractive"
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6605189604076634"
           crossOrigin="anonymous"
-        />
+        /> */}
 
         {/* Geo meta tags for local SEO */}
         <meta name="geo.region" content="KE-110" />
@@ -95,6 +95,7 @@ export default function RootLayout({
         <meta name="geo.position" content="-1.3969;36.7438" />
         <meta name="ICBM" content="-1.3969, 36.7438" />
 
+        {/* Fonts */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -108,10 +109,19 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-[#fefcf8] text-gray-900 antialiased">
         <Navbar />
-        <main>{children}</main>
+        <main className="pb-12">{children}</main>
         <CartDrawer />
         <Toaster />
         <Footer SITE_NAME={SITE_NAME} />
+
+        {/* Google AdSense */}
+        <Script
+          id="google-adsense"
+          strategy="afterInteractive"
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6605189604076634"
+          crossOrigin="anonymous"
+          async
+        />
       </body>
     </html>
   );
