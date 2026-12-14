@@ -1,8 +1,7 @@
 "use client";
 
-import { showToast } from "@/components/ui/Toaster";
-import { useState } from "react";
 import BulkProductUpload from "@/components/admin/BulkProductUpload";
+import BulkProductEdit from "@/components/admin/BulkProductEdit";
 
 const AdminImportProductsPage = () => {
   return (
@@ -12,33 +11,34 @@ const AdminImportProductsPage = () => {
           Bulk Product Import
         </h1>
         <p className="text-green-700 mt-2">
-          Import products quickly using a CSV file.
+          Edit many products at once, or add new products from a CSV file.
         </p>
       </div>
 
-      {/* New CSV Bulk Upload Section */}
+      {/* Edit existing products: download Excel, edit, upload */}
       <div className="mb-12">
-        <BulkProductUpload />
+        <BulkProductEdit />
       </div>
 
-      {/* Optional: Keep old Excel + ZIP section for future / as alternative */}
-      <div className="bg-white rounded-2xl border border-green-100 p-8 shadow-sm">
-        <h2 className="text-xl font-semibold text-green-800 mb-6">
-          Alternative: Excel + Images ZIP (Coming Soon)
+      {/* Add NEW products from CSV */}
+      <div className="mb-4">
+        <h2 className="text-xl font-semibold text-green-800">
+          Add new products (CSV)
         </h2>
+        <p className="text-green-700 mt-1 text-sm">
+          This only creates new products. To change products that already exist,
+          use the section above.
+        </p>
+      </div>
 
-        <div className="bg-cream border border-green-100 rounded-xl p-6 text-center">
-          <p className="text-green-600">
-            Excel + ZIP import with automatic image handling will be available
-            soon.
-          </p>
-        </div>
+      <div className="mb-12">
+        <BulkProductUpload />
       </div>
 
       {/* Instructions */}
       <div className="mt-10 bg-green-50 border border-green-100 rounded-2xl p-8">
         <h2 className="font-semibold text-green-800 mb-4">
-          How to Use CSV Import
+          How to Use CSV Import (new products)
         </h2>
 
         <ol className="list-decimal ml-5 space-y-3 text-green-700 text-[15px]">
@@ -51,7 +51,8 @@ const AdminImportProductsPage = () => {
             For features: Separate with pipe <code>|</code> or new lines.
           </li>
           <li>
-            Upload the CSV file and click <strong>"Upload Products"</strong>.
+            Upload the CSV file and click{" "}
+            <strong>&quot;Upload Products&quot;</strong>.
           </li>
         </ol>
 
