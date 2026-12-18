@@ -3,10 +3,23 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { slugify } from "@/lib/utils";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
     await requireAdmin();
+    const status = req.nextUrl.searchParams.get("status");
+
+    // status=archived  → isActive: false
+    // status=active (default) → isActive: true
+    // status=all → no filter (useful for admin tools if needed later)
+    const where =
+      status === "archived"
+        ? { isActive: false }
+        : status === "all"
+          ? {}
+          : { isActive: true };
+
     const products = await prisma.product.findMany({
+      where,
       include: { category: true },
       orderBy: { createdAt: "desc" },
     });
