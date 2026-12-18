@@ -1,6 +1,4 @@
 // components/blog/RelatedProducts.tsx
-import Image from "next/image";
-import Link from "next/link";
 import { ProductCard } from "../shop/ProductCard";
 
 interface RelatedProductsProps {

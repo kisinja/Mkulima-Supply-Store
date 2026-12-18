@@ -620,6 +620,7 @@ export default function EditProductPage() {
                 {deleting ? "Deleting..." : "Delete Product"}
               </button>
             </div>
+          
           </div>
 
           {/* RIGHT — sticky preview + actions (desktop) */}
