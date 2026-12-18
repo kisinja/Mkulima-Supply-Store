@@ -71,7 +71,7 @@ export default function ContactPage() {
               Location
             </h2>
             <p className="mt-1.5 text-sm text-[var(--green-800)]/75">
-              Ongata Rongai, Nairobi, Kenya
+              Busia, Kenya
             </p>
           </div>
         </div>

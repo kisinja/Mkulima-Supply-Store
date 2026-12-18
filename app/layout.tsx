@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     "veterinary supplies Kenya",
     "KEPHIS certified seeds",
     "agrovet Nairobi",
-    "agrovet Ongata Rongai",
+    "agrovet Busia",
     "M-Pesa agrovet",
     "online agrovet Kenya",
   ],
@@ -91,7 +91,7 @@ export default function RootLayout({
 
         {/* Geo meta tags for local SEO */}
         <meta name="geo.region" content="KE-110" />
-        <meta name="geo.placename" content="Ongata Rongai, Nairobi, Kenya" />
+        <meta name="geo.placename" content="Busia, Nairobi, Kenya" />
         <meta name="geo.position" content="-1.3969;36.7438" />
         <meta name="ICBM" content="-1.3969, 36.7438" />
 

@@ -200,7 +200,7 @@ export function generateLocalBusinessJsonLd() {
     telephone: "+254746403931",
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Ongata Rongai",
+      streetAddress: "Busia",
       addressLocality: "Nairobi",
       addressRegion: "Nairobi County",
       addressCountry: "KE",

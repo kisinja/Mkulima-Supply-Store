@@ -139,7 +139,7 @@ export default function ShippingPage() {
             <div className="flex items-center gap-3 rounded-lg border border-[var(--earth-300)]/50 bg-white p-4">
               <MapPin className="h-4 w-4 shrink-0 text-[var(--green-600)]" />
               <span className="text-sm text-[var(--green-800)]/80">
-                Ongata Rongai, Nairobi, Kenya
+                Busia,Kenya
               </span>
             </div>
           </div>

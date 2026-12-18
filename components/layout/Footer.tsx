@@ -28,7 +28,7 @@ const Footer = ({ SITE_NAME }: { SITE_NAME: string }) => {
             </p>
 
             <div className="mt-5 space-y-2 text-sm">
-              <p>📍 Ongata Rongai, Nairobi</p>
+              <p>📍 Busia</p>
 
               <p>
                 📞{" "}

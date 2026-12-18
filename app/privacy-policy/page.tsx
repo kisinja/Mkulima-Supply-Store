@@ -86,7 +86,7 @@ const sections = [
     title: "Contact Us",
     body: [
       "For privacy-related questions or requests, contact Mkulima Supply through the contact details provided on our Contact page.",
-      "You may also contact us by phone at +254 746 403931 or visit us in Ongata Rongai, Nairobi, Kenya.",
+      "You may also contact us by phone at +254 746 403931 or visit us in Busia, Kenya.",
     ],
   },
   {
