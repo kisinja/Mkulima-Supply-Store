@@ -16,17 +16,13 @@ export async function GET(
 
     const product = await prisma.product.findUnique({
       where: { id },
-
       include: {
         category: true,
       },
     });
 
     if (!product) {
-      return NextResponse.json(
-        { error: "Product not found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
     return NextResponse.json({ product });
@@ -62,68 +58,92 @@ export async function PATCH(
       emoji,
       badge,
       featured,
+      isActive,
       categoryId,
       images,
     } = data;
 
-    if (!name || !price || !categoryId) {
+    // Allow archive/restore-only updates without full form validation
+    const isStatusOnly =
+      typeof isActive === "boolean" &&
+      name === undefined &&
+      price === undefined &&
+      categoryId === undefined;
+
+    if (!isStatusOnly && (!name || price === undefined || !categoryId)) {
       return NextResponse.json(
         { error: "Name, price and category are required" },
         { status: 400 },
       );
     }
 
-    const parsedFeatures =
-      Array.isArray(features)
+    const existing = await prisma.product.findUnique({ where: { id } });
+    if (!existing) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    // Status-only update (archive / unarchive from edit page)
+    if (isStatusOnly) {
+      const product = await prisma.product.update({
+        where: { id },
+        data: {
+          isActive: Boolean(isActive),
+          // Don't feature archived products
+          ...(isActive === false ? { featured: false } : {}),
+        },
+        include: { category: true },
+      });
+      return NextResponse.json({ product });
+    }
+
+    const parsedFeatures = Array.isArray(features)
+      ? features
+      : typeof features === "string"
         ? features
-        : typeof features === "string"
-          ? features
             .split("\n")
             .map((f: string) => f.trim())
             .filter(Boolean)
-          : [];
+        : [];
 
     const parsedSpecifications =
       typeof specifications === "object" && specifications !== null
         ? specifications
         : {};
 
+    // Only regenerate slug when the name actually changed
+    const nameChanged =
+      typeof name === "string" && name.trim() && name.trim() !== existing.name;
+
     const product = await prisma.product.update({
       where: { id },
-
       data: {
         name,
-
-        slug:
-          slugify(name)
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, "-")
-            .replace(/(^-|-$)/g, "") +
-          "-" +
-          Date.now(),
-
+        ...(nameChanged
+          ? {
+              slug:
+                slugify(name)
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]+/g, "-")
+                  .replace(/(^-|-$)/g, "") +
+                "-" +
+                Date.now(),
+            }
+          : {}),
         description: description || "",
         longDescription: longDescription || "",
-
         features: parsedFeatures,
-
         specifications: parsedSpecifications,
-
         price: Number(price),
-
         stock: Number(stock) || 0,
-
         emoji: emoji || "📦",
-
         badge: badge || null,
-
         featured: Boolean(featured),
-
+        ...(typeof isActive === "boolean"
+          ? { isActive: Boolean(isActive) }
+          : {}),
         categoryId,
-
         images: Array.isArray(images) ? images : [],
       },
-
       include: {
         category: true,
       },
