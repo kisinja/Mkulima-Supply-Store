@@ -1,27 +1,29 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
-import { requireAdmin } from '@/lib/auth'
-import { slugify } from '@/lib/utils'
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
+import { slugify } from "@/lib/utils";
 
 export async function GET() {
   try {
-    await requireAdmin()
+    await requireAdmin();
     const products = await prisma.product.findMany({
-      where: { isActive: true },
       include: { category: true },
-      orderBy: { createdAt: 'desc' },
-    })
-    return NextResponse.json({ products })
+      orderBy: { createdAt: "desc" },
+    });
+    return NextResponse.json({ products });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Server error'
-    return NextResponse.json({ error: msg }, { status: msg === 'Forbidden' ? 403 : 401 })
+    const msg = err instanceof Error ? err.message : "Server error";
+    return NextResponse.json(
+      { error: msg },
+      { status: msg === "Forbidden" ? 403 : 401 },
+    );
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
-    await requireAdmin()
-    const data = await req.json()
+    await requireAdmin();
+    const data = await req.json();
     const {
       name,
       description,
@@ -38,32 +40,34 @@ export async function POST(req: NextRequest) {
     } = data;
 
     if (!name || !price || !categoryId) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+      return NextResponse.json(
+        { error: "Missing required fields" },
+        { status: 400 },
+      );
     }
 
-    const parsedFeatures =
-      Array.isArray(features)
+    const parsedFeatures = Array.isArray(features)
+      ? features
+      : typeof features === "string"
         ? features
-        : typeof features === "string"
-          ? features
             .split("\n")
             .map((f: string) => f.trim())
             .filter(Boolean)
-          : [];
+        : [];
 
     const parsedSpecifications =
-      typeof specifications === "object"
-        ? specifications
-        : {};
+      typeof specifications === "object" ? specifications : {};
 
     const product = await prisma.product.create({
       data: {
         name,
         slug:
-          (slugify(name)
+          slugify(name)
             .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/(^-|-$)/g, '')) + '-' + Date.now(),
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, "") +
+          "-" +
+          Date.now(),
 
         description: description || "",
         longDescription: longDescription || "",
@@ -89,9 +93,9 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    return NextResponse.json({ product }, { status: 201 })
+    return NextResponse.json({ product }, { status: 201 });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Server error'
-    return NextResponse.json({ error: msg }, { status: 500 })
+    const msg = err instanceof Error ? err.message : "Server error";
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

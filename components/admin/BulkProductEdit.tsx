@@ -83,6 +83,34 @@ function formatFileSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+/** Keep technical server errors out of the UI. */
+function getFriendlyError(message: string): string {
+  const technicalPatterns = [
+    /TURBOPACK/i,
+    /prisma\./i,
+    /is not a function/i,
+    /Server has closed the connection/i,
+    /ECONNRESET|ECONNREFUSED|ETIMEDOUT/i,
+    /at\s+\S+\s+\(/, // stack frames
+    /[A-Z]:\\Users\\/i, // Windows paths
+    /\/home\/|\/Users\//i, // Unix paths
+    /node_modules/i,
+    /__next|__TURBO/i,
+    /Cannot read propert/i,
+    /undefined is not/i,
+  ];
+
+  const looksTechnical =
+    message.length > 160 ||
+    technicalPatterns.some((pattern) => pattern.test(message));
+
+  if (looksTechnical) {
+    return "Something went wrong while processing the spreadsheet. Please try again. If the problem continues, contact support.";
+  }
+
+  return message;
+}
+
 export default function BulkProductEdit() {
   const [file, setFile] = useState<File | null>(null);
   const [includeArchived, setIncludeArchived] = useState(false);
@@ -93,6 +121,7 @@ export default function BulkProductEdit() {
 
   const [finished, setFinished] = useState(false);
   const [showAllChanges, setShowAllChanges] = useState(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
 
   const [error, setError] = useState("");
 
@@ -108,6 +137,7 @@ export default function BulkProductEdit() {
     setResult(null);
     setFinished(false);
     setShowAllChanges(false);
+    setShowConfirmModal(false);
     setError("");
 
     if (!selectedFile) {
@@ -159,6 +189,7 @@ export default function BulkProductEdit() {
     setFinished(false);
     setError("");
     setShowAllChanges(false);
+    setShowConfirmModal(false);
 
     if (inputRef.current) {
       inputRef.current.value = "";
@@ -173,17 +204,9 @@ export default function BulkProductEdit() {
       return;
     }
 
-    if (apply) {
-      const confirmed = window.confirm(
-        `Apply the proposed changes to ${result?.changedCount} products? ` +
-          "The server will validate the spreadsheet again before saving.",
-      );
-
-      if (!confirmed) return;
-    }
-
     setBusy(apply ? "apply" : "preview");
     setError("");
+    setShowConfirmModal(false);
 
     if (!apply) {
       setResult(null);
@@ -240,8 +263,8 @@ export default function BulkProductEdit() {
         showToast("Spreadsheet preview is ready.", "success");
       }
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Something went wrong.";
+      const raw = err instanceof Error ? err.message : "Something went wrong.";
+      const message = getFriendlyError(raw);
 
       setError(message);
       setResult(null);
@@ -970,7 +993,7 @@ export default function BulkProductEdit() {
                 {!finished && result.changedCount > 0 && (
                   <button
                     type="button"
-                    onClick={() => void send(true)}
+                    onClick={() => setShowConfirmModal(true)}
                     disabled={!file || busy !== null}
                     className="inline-flex items-center
                                justify-center gap-2 rounded-xl
@@ -980,15 +1003,8 @@ export default function BulkProductEdit() {
                                disabled:cursor-not-allowed
                                transition-colors"
                   >
-                    {busy === "apply" ? (
-                      <Loader2 size={18} className="animate-spin" />
-                    ) : (
-                      <Save size={18} />
-                    )}
-
-                    {busy === "apply"
-                      ? "Saving changes..."
-                      : `Apply ${result.changedCount} product updates`}
+                    <Save size={18} />
+                    {`Apply ${result.changedCount} product updates`}
                   </button>
                 )}
               </div>
@@ -996,6 +1012,123 @@ export default function BulkProductEdit() {
           )}
         </section>
       </div>
+
+      {/* Confirmation modal */}
+      {showConfirmModal && result && (
+        <div
+          className="fixed inset-0 z-50 flex items-center
+                     justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="confirm-modal-title"
+        >
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+            onClick={() => !busy && setShowConfirmModal(false)}
+          />
+
+          {/* Modal panel */}
+          <div
+            className="relative w-full max-w-md rounded-2xl
+                       border border-gray-200 bg-white
+                       shadow-xl overflow-hidden"
+          >
+            <div className="p-6 sm:p-7">
+              <div className="flex items-start gap-4">
+                <div
+                  className="flex h-11 w-11 shrink-0
+                             items-center justify-center
+                             rounded-xl bg-amber-50
+                             text-amber-600"
+                >
+                  <AlertTriangle size={22} />
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <h3
+                    id="confirm-modal-title"
+                    className="text-lg font-semibold text-gray-900"
+                  >
+                    Confirm product updates
+                  </h3>
+
+                  <p className="mt-2 text-sm text-gray-600 leading-relaxed">
+                    Apply the proposed changes to{" "}
+                    <span className="font-semibold text-gray-900">
+                      {result.changedCount} product
+                      {result.changedCount === 1 ? "" : "s"}
+                    </span>
+                    ?
+                  </p>
+
+                  <p className="mt-2 text-sm text-gray-500 leading-relaxed">
+                    The server will validate the spreadsheet again before
+                    saving. This action cannot be undone from this screen.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => !busy && setShowConfirmModal(false)}
+                  disabled={busy !== null}
+                  aria-label="Close"
+                  className="p-1.5 rounded-lg text-gray-400
+                             hover:bg-gray-100 hover:text-gray-600
+                             disabled:opacity-40 transition-colors"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+
+            <div
+              className="flex flex-col-reverse sm:flex-row
+                         sm:justify-end gap-3 px-6 sm:px-7
+                         py-4 bg-gray-50 border-t border-gray-100"
+            >
+              <button
+                type="button"
+                onClick={() => setShowConfirmModal(false)}
+                disabled={busy !== null}
+                className="inline-flex items-center justify-center
+                           rounded-xl border border-gray-200
+                           px-5 py-2.5 text-sm font-medium
+                           text-gray-700 hover:bg-white
+                           disabled:opacity-50 transition-colors"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void send(true)}
+                disabled={busy !== null}
+                className="inline-flex items-center justify-center
+                           gap-2 rounded-xl bg-[#2a7a2a]
+                           hover:bg-[#1f5e1f] px-5 py-2.5
+                           text-sm font-semibold text-white
+                           disabled:opacity-50
+                           disabled:cursor-not-allowed
+                           transition-colors"
+              >
+                {busy === "apply" ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    Saving changes...
+                  </>
+                ) : (
+                  <>
+                    <Save size={16} />
+                    Apply {result.changedCount} update
+                    {result.changedCount === 1 ? "" : "s"}
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

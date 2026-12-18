@@ -206,8 +206,28 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     console.error("Bulk update error:", err);
-    const msg = err instanceof Error ? err.message : "Server error";
-    const code = msg === "Forbidden" ? 403 : msg === "Unauthorized" ? 401 : 500;
-    return NextResponse.json({ error: msg }, { status: code });
+
+    if (err instanceof Error) {
+      if (err.message === "Forbidden") {
+        return NextResponse.json(
+          { error: "You do not have permission to do this." },
+          { status: 403 },
+        );
+      }
+      if (err.message === "Unauthorized") {
+        return NextResponse.json(
+          { error: "Please sign in again." },
+          { status: 401 },
+        );
+      }
+    }
+
+    return NextResponse.json(
+      {
+        error:
+          "Something went wrong while processing the spreadsheet. Please try again. If the problem continues, contact support.",
+      },
+      { status: 500 },
+    );
   }
 }

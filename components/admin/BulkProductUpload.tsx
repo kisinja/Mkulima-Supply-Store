@@ -74,6 +74,34 @@ function formatFileSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+/** Keep technical server errors out of the UI. */
+function getFriendlyError(message: string): string {
+  const technicalPatterns = [
+    /TURBOPACK/i,
+    /prisma\./i,
+    /is not a function/i,
+    /Server has closed the connection/i,
+    /ECONNRESET|ECONNREFUSED|ETIMEDOUT/i,
+    /at\s+\S+\s+\(/,
+    /[A-Z]:\\Users\\/i,
+    /\/home\/|\/Users\//i,
+    /node_modules/i,
+    /__next|__TURBO/i,
+    /Cannot read propert/i,
+    /undefined is not/i,
+  ];
+
+  const looksTechnical =
+    message.length > 160 ||
+    technicalPatterns.some((pattern) => pattern.test(message));
+
+  if (looksTechnical) {
+    return "Something went wrong while importing products. Please try again. If the problem continues, contact support.";
+  }
+
+  return message;
+}
+
 export default function BulkProductUpload() {
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
@@ -298,8 +326,9 @@ export default function BulkProductUpload() {
         inputRef.current.value = "";
       }
     } catch (err) {
-      const message =
+      const raw =
         err instanceof Error ? err.message : "Unable to upload the file.";
+      const message = getFriendlyError(raw);
 
       setError(
         `${message} Check the product catalogue before retrying, ` +

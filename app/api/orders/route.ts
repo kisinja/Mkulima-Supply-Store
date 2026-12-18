@@ -12,13 +12,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
     }
 
-    const {
-      items,
-      phone,
-      address,
-      totalAmount,
-      name,
-    } = body;
+    const { items, phone, address, totalAmount, name } = body;
 
     // ---- VALIDATION ----
     if (!session?.userId) {
@@ -32,15 +26,76 @@ export async function POST(req: NextRequest) {
     if (!name?.trim() || !phone?.trim() || !address?.trim()) {
       return NextResponse.json(
         { error: "Missing customer details (name, phone, address required)" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    if (!totalAmount || isNaN(Number(totalAmount))) {
+    // ---- LOAD PRODUCTS FROM DB (never trust client prices) ----
+    const productIds = [
+      ...new Set(
+        items
+          .map((item: { productId?: string }) => item.productId)
+          .filter((id: string | undefined): id is string => Boolean(id)),
+      ),
+    ];
+
+    if (productIds.length === 0) {
       return NextResponse.json(
-        { error: "Invalid total amount" },
-        { status: 400 }
+        { error: "Cart items are invalid" },
+        { status: 400 },
       );
+    }
+
+    const dbProducts = await prisma.product.findMany({
+      where: { id: { in: productIds }, isActive: true },
+      select: { id: true, price: true, name: true, stock: true },
+    });
+
+    const productById = new Map(dbProducts.map((p) => [p.id, p]));
+
+    // Reject inactive / missing products and build trusted line items
+    const orderItems: { productId: string; quantity: number; price: number }[] =
+      [];
+    let computedTotal = 0;
+
+    for (const item of items) {
+      const productId = item?.productId as string | undefined;
+      const quantity = Number(item?.quantity);
+
+      if (!productId || !Number.isFinite(quantity) || quantity < 1) {
+        return NextResponse.json(
+          { error: "One or more cart items are invalid" },
+          { status: 400 },
+        );
+      }
+
+      const product = productById.get(productId);
+      if (!product) {
+        return NextResponse.json(
+          {
+            error:
+              "One or more products in your cart are no longer available. Please remove them and try again.",
+          },
+          { status: 400 },
+        );
+      }
+
+      if (product.stock < quantity) {
+        return NextResponse.json(
+          {
+            error: `"${product.name}" only has ${product.stock} in stock.`,
+          },
+          { status: 400 },
+        );
+      }
+
+      const lineTotal = product.price * quantity;
+      computedTotal += lineTotal;
+      orderItems.push({
+        productId: product.id,
+        quantity,
+        price: product.price, // always from database
+      });
     }
 
     // ---- CREATE ORDER ----
@@ -50,14 +105,9 @@ export async function POST(req: NextRequest) {
         name: name.trim(),
         phone: phone.trim(),
         address: address.trim(),
-        totalAmount: Number(totalAmount),
-
+        totalAmount: computedTotal,
         items: {
-          create: items.map((item: any) => ({
-            productId: item.productId,
-            quantity: Number(item.quantity),
-            price: Number(item.price),
-          })),
+          create: orderItems,
         },
       },
       include: {
@@ -70,7 +120,7 @@ export async function POST(req: NextRequest) {
       data: {
         orderId: order.id,
         provider: "INTASEND",
-        amount: Number(totalAmount),
+        amount: computedTotal,
         phone: phone.trim(),
       },
     });
@@ -79,9 +129,10 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error("ORDER ERROR:", err);
 
-    const msg = err instanceof Error ? err.message : "Server error";
-
-    return NextResponse.json({ error: msg }, { status: 500 });
+    return NextResponse.json(
+      { error: "Unable to create the order. Please try again." },
+      { status: 500 },
+    );
   }
 }
 
@@ -105,9 +156,6 @@ export async function GET() {
 
     return NextResponse.json({ orders });
   } catch (err) {
-    return NextResponse.json(
-      { error: "Unauthorized" },
-      { status: 401 }
-    );
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 }

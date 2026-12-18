@@ -60,7 +60,7 @@ export default async function ProductDetailsPage({
   const { slug } = await params;
 
   const product = (await prisma.product.findUnique({
-    where: { slug },
+    where: { slug, isActive: true },
     include: { category: true },
   })) as unknown as Product | null;
 

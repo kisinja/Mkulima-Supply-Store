@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 
 async function getFeaturedProducts() {
   return prisma.product.findMany({
-    where: { featured: true },
+    where: { featured: true, isActive: true },
     include: { category: true },
     take: 6,
     orderBy: { createdAt: "desc" },
