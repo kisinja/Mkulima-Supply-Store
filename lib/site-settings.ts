@@ -144,7 +144,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   footer: {
     description:
       "Quality agricultural inputs and farming resources to help Kenyan farmers grow better, smarter, and more profitably.",
-    address: "Ongata Rongai, Nairobi",
+    address: "Busia, Kenya",
     phone: "+254 746 403931",
     whatsapp: "254746403931",
     email: "",
