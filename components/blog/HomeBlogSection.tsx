@@ -27,7 +27,7 @@ export default async function HomeBlogSection() {
   if (posts.length === 0) return null;
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#0c260c] via-[#163e16] to-[#1f5e1f] py-16 px-4">
+    <section className="relative overflow-hidden bg-gradient-to-br from-[color:var(--green-900)] via-[color:var(--green-800)] to-[color:var(--green-700)] py-16 px-4">
       {/* Background Pattern */}
       <div
         className="absolute inset-0 opacity-[0.04]"

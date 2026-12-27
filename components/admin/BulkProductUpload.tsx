@@ -360,7 +360,7 @@ export default function BulkProductUpload() {
             className="flex h-12 w-12 shrink-0
                           items-center justify-center
                           rounded-xl bg-green-50
-                          text-[#2a7a2a]"
+                          text-[color:var(--green-600)]"
           >
             <PackagePlus size={25} />
           </div>
@@ -477,7 +477,7 @@ export default function BulkProductUpload() {
                 onClick={downloadTemplate}
                 className="inline-flex items-center
                            justify-center gap-2 rounded-lg
-                           bg-[#2a7a2a] hover:bg-[#1f5e1f]
+                           bg-[color:var(--green-600)] hover:bg-[color:var(--green-700)]
                            px-4 py-2.5 text-sm font-medium
                            text-white transition-colors"
               >
@@ -924,7 +924,7 @@ export default function BulkProductUpload() {
 
               <span
                 className="mt-4 text-sm font-semibold
-                               text-[#2a7a2a]"
+                               text-[color:var(--green-600)]"
               >
                 Browse files
               </span>
@@ -953,7 +953,7 @@ export default function BulkProductUpload() {
               disabled={!file || loading}
               className="inline-flex justify-center items-center
                          gap-2 rounded-xl px-5 py-3
-                         bg-[#2a7a2a] hover:bg-[#1f5e1f]
+                         bg-[color:var(--green-600)] hover:bg-[color:var(--green-700)]
                          text-white text-sm font-semibold
                          disabled:bg-gray-200
                          disabled:text-gray-400

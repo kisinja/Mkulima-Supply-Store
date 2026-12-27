@@ -24,7 +24,7 @@ export default async function AdminBlogPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#fefcf8] p-6 lg:p-10">
+    <div className="min-h-screen bg-[color:var(--cream)] p-6 lg:p-10">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">

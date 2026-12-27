@@ -316,7 +316,7 @@ export function AuthForm({ mode }: Props) {
         type="submit"
         disabled={loading}
         aria-busy={loading}
-        className="w-full bg-[#2a7a2a] hover:bg-[#163e16] disabled:opacity-60 disabled:cursor-not-allowed text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all mt-2"
+        className="w-full bg-[color:var(--green-600)] hover:bg-[color:var(--green-800)] disabled:opacity-60 disabled:cursor-not-allowed text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all mt-2"
       >
         {loading ? (
           <>

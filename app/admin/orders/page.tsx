@@ -65,7 +65,7 @@ export default function AdminOrdersPage() {
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
-      <h1 className="text-2xl font-bold text-[#163e16] mb-6">
+      <h1 className="text-2xl font-bold text-[color:var(--green-800)] mb-6">
         Orders
       </h1>
 
@@ -77,7 +77,7 @@ export default function AdminOrdersPage() {
           >
             <div className="flex justify-between items-start">
               <div>
-                <p className="font-semibold text-[#163e16]">
+                <p className="font-semibold text-[color:var(--green-800)]">
                   {order.user.name}
                 </p>
                 <p className="text-sm text-gray-500">
@@ -108,7 +108,7 @@ export default function AdminOrdersPage() {
             </div>
 
             <div className="mt-4 flex justify-between items-center border-t pt-3">
-              <p className="font-bold text-[#2a7a2a]">
+              <p className="font-bold text-[color:var(--green-600)]">
                 Total: {formatKES(order.totalAmount)}
               </p>
 

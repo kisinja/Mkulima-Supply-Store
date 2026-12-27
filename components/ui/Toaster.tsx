@@ -25,7 +25,7 @@ export function Toaster() {
   return (
     <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[999] flex flex-col gap-2 pointer-events-none">
       {toasts.map(t => (
-        <div key={t.id} className={`px-5 py-3 rounded-2xl text-sm font-semibold text-white shadow-xl animate-bounce-in ${t.type === 'error' ? 'bg-red-500' : 'bg-[#1f5e1f]'}`}>
+        <div key={t.id} className={`px-5 py-3 rounded-2xl text-sm font-semibold text-white shadow-xl animate-bounce-in ${t.type === 'error' ? 'bg-red-500' : 'bg-[color:var(--green-700)]'}`}>
           {t.message}
         </div>
       ))}

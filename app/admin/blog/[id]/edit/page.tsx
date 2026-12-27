@@ -339,7 +339,7 @@ export default function EditBlogPost({
    */
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#fefcf8] flex items-center justify-center">
+      <div className="min-h-screen bg-[color:var(--cream)] flex items-center justify-center">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-green-200 border-t-green-700 rounded-full animate-spin mx-auto mb-4" />
 
@@ -356,7 +356,7 @@ export default function EditBlogPost({
    */
   if (notFound) {
     return (
-      <div className="min-h-screen bg-[#fefcf8] flex items-center justify-center px-6">
+      <div className="min-h-screen bg-[color:var(--cream)] flex items-center justify-center px-6">
         <div className="text-center">
           <div className="text-6xl mb-6">🌾</div>
 
@@ -380,7 +380,7 @@ export default function EditBlogPost({
   }
 
   return (
-    <div className="min-h-screen bg-[#fefcf8]">
+    <div className="min-h-screen bg-[color:var(--cream)]">
       <div className="max-w-7xl mx-auto p-6 lg:p-8">
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-10">
@@ -463,7 +463,7 @@ export default function EditBlogPost({
                         updateForm('title', e.target.value)
                       }
                       placeholder="Enter article title..."
-                      className="w-full px-6 py-4 border border-green-200 rounded-2xl bg-[#fefcf8] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition"
+                      className="w-full px-6 py-4 border border-green-200 rounded-2xl bg-[color:var(--cream)] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition"
                     />
                   </div>
 
@@ -480,7 +480,7 @@ export default function EditBlogPost({
                         updateForm('slug', e.target.value)
                       }
                       placeholder="article-url-slug"
-                      className="w-full px-6 py-4 border border-green-200 rounded-2xl bg-[#fefcf8] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition font-mono text-sm"
+                      className="w-full px-6 py-4 border border-green-200 rounded-2xl bg-[color:var(--cream)] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition font-mono text-sm"
                     />
 
                     <p className="text-xs text-gray-400 mt-2">
@@ -508,7 +508,7 @@ export default function EditBlogPost({
                       }
                       rows={4}
                       placeholder="Write a short summary of the article..."
-                      className="w-full px-6 py-4 border border-green-200 rounded-2xl bg-[#fefcf8] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition resize-none"
+                      className="w-full px-6 py-4 border border-green-200 rounded-2xl bg-[color:var(--cream)] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition resize-none"
                     />
                   </div>
 
@@ -566,7 +566,7 @@ Add useful information for farmers...
 
 Add more details here.`}
                   rows={28}
-                  className="w-full px-6 py-5 border border-green-200 rounded-2xl bg-[#fefcf8] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition resize-y font-mono text-sm leading-7"
+                  className="w-full px-6 py-5 border border-green-200 rounded-2xl bg-[color:var(--cream)] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition resize-y font-mono text-sm leading-7"
                 />
 
                 <div className="flex flex-wrap justify-between gap-3 mt-3 text-xs text-gray-400">
@@ -671,7 +671,7 @@ Add more details here.`}
                   }
                   onKeyDown={handleTagKeyDown}
                   placeholder="Type a tag and press Enter..."
-                  className="w-full px-5 py-4 border border-green-200 rounded-2xl bg-[#fefcf8] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition"
+                  className="w-full px-5 py-4 border border-green-200 rounded-2xl bg-[color:var(--cream)] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition"
                 />
 
                 {form.tags.length > 0 && (
@@ -751,7 +751,7 @@ Add more details here.`}
                         form.title ||
                         'SEO optimized article title'
                       }
-                      className="w-full px-5 py-4 border border-green-200 rounded-2xl bg-[#fefcf8] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition"
+                      className="w-full px-5 py-4 border border-green-200 rounded-2xl bg-[color:var(--cream)] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition"
                     />
                   </div>
 
@@ -787,7 +787,7 @@ Add more details here.`}
                         form.excerpt ||
                         'Short description for search engines...'
                       }
-                      className="w-full px-5 py-4 border border-green-200 rounded-2xl bg-[#fefcf8] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition resize-none"
+                      className="w-full px-5 py-4 border border-green-200 rounded-2xl bg-[color:var(--cream)] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition resize-none"
                     />
                   </div>
 
@@ -805,7 +805,7 @@ Add more details here.`}
                       }
                       onKeyDown={handleKeywordKeyDown}
                       placeholder="e.g. maize farming, fertilizers, Kenya"
-                      className="w-full px-5 py-4 border border-green-200 rounded-2xl bg-[#fefcf8] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition"
+                      className="w-full px-5 py-4 border border-green-200 rounded-2xl bg-[color:var(--cream)] focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-100 transition"
                     />
 
                     {form.seoKeywords.length > 0 && (
@@ -838,7 +838,7 @@ Add more details here.`}
                   </div>
 
                   {/* Search Preview */}
-                  <div className="border border-green-100 rounded-2xl p-5 bg-[#fefcf8]">
+                  <div className="border border-green-100 rounded-2xl p-5 bg-[color:var(--cream)]">
                     <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-3">
                       Search Preview
                     </p>

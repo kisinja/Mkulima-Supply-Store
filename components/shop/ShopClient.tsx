@@ -39,7 +39,7 @@ export function ShopClient({ products, categories, activeCategory, searchQuery }
       <div className="flex flex-wrap gap-2 mb-6 items-center">
         <button
           onClick={() => setCategory()}
-          className={`px-4 py-2 rounded-full text-sm font-medium border transition-all ${!activeCategory ? 'bg-[#2a7a2a] text-white border-[#2a7a2a]' : 'bg-white text-gray-600 border-gray-200 hover:border-green-400'}`}
+          className={`px-4 py-2 rounded-full text-sm font-medium border transition-all ${!activeCategory ? 'bg-[color:var(--green-600)] text-white border-[color:var(--green-600)]' : 'bg-white text-gray-600 border-gray-200 hover:border-green-400'}`}
         >
           All
         </button>
@@ -47,7 +47,7 @@ export function ShopClient({ products, categories, activeCategory, searchQuery }
           <button
             key={cat.id}
             onClick={() => setCategory(cat.slug)}
-            className={`px-4 py-2 rounded-full text-sm font-medium border transition-all ${activeCategory === cat.slug ? 'bg-[#2a7a2a] text-white border-[#2a7a2a]' : 'bg-white text-gray-600 border-gray-200 hover:border-green-400'}`}
+            className={`px-4 py-2 rounded-full text-sm font-medium border transition-all ${activeCategory === cat.slug ? 'bg-[color:var(--green-600)] text-white border-[color:var(--green-600)]' : 'bg-white text-gray-600 border-gray-200 hover:border-green-400'}`}
           >
             {cat.emoji} {cat.name}
           </button>

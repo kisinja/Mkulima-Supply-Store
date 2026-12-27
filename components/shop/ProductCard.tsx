@@ -193,7 +193,7 @@ export function ProductCard({ product }: { product: Product }) {
               </p>
 
               <div className="flex items-end gap-1">
-                <span className="text-2xl font-bold tracking-tight text-[#1f5e1f]">
+                <span className="text-2xl font-bold tracking-tight text-[color:var(--green-700)]">
                   {formatKES(product.price)}
                 </span>
 
@@ -208,7 +208,7 @@ export function ProductCard({ product }: { product: Product }) {
               className={`flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold shadow-sm transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 ${
                 added
                   ? "bg-green-100 text-green-700"
-                  : "bg-[#2f7d32] text-white hover:bg-[#1f5e1f] hover:shadow-md"
+                  : "bg-[#2f7d32] text-white hover:bg-[color:var(--green-700)] hover:shadow-md"
               }`}
             >
               {added ? (

@@ -65,7 +65,7 @@ export function AdminDashboard({ products: initialProducts, orders: initialOrder
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-[#163e16]" style={{fontFamily:'Playfair Display,serif'}}>Admin Panel</h1>
+          <h1 className="text-3xl font-bold text-[color:var(--green-800)]" style={{fontFamily:'Playfair Display,serif'}}>Admin Panel</h1>
           <p className="text-gray-500 text-sm mt-1">Mkulima Supply Store Agrovet — Dashboard</p>
         </div>
         {stats.pendingOrders > 0 && (
@@ -168,7 +168,7 @@ export function AdminDashboard({ products: initialProducts, orders: initialOrder
                 Featured on homepage
               </label>
               {addError && <p className="text-red-500 text-sm">{addError}</p>}
-              <button onClick={addProduct} disabled={adding} className="ml-auto bg-[#2a7a2a] hover:bg-[#163e16] text-white px-5 py-2 rounded-xl text-sm font-semibold disabled:opacity-60 transition-all">
+              <button onClick={addProduct} disabled={adding} className="ml-auto bg-[color:var(--green-600)] hover:bg-[color:var(--green-800)] text-white px-5 py-2 rounded-xl text-sm font-semibold disabled:opacity-60 transition-all">
                 {adding ? 'Adding…' : '+ Add Product'}
               </button>
             </div>

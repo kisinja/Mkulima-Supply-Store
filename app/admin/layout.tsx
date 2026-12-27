@@ -40,7 +40,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <span className="text-sm font-semibold text-[#163e16]">🌱 Admin</span>
+          <span className="text-sm font-semibold text-[color:var(--green-800)]">🌱 Admin</span>
         </header>
 
         {/* Page content */}

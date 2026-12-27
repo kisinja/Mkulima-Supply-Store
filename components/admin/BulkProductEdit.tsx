@@ -291,7 +291,7 @@ export default function BulkProductEdit() {
           <div
             className="flex h-12 w-12 shrink-0
                           items-center justify-center
-                          rounded-xl bg-green-50 text-[#2a7a2a]"
+                          rounded-xl bg-green-50 text-[color:var(--green-600)]"
           >
             <FileSpreadsheet size={25} />
           </div>
@@ -407,8 +407,8 @@ export default function BulkProductEdit() {
                 href={downloadHref}
                 download
                 className="inline-flex items-center justify-center
-                           gap-2 rounded-lg bg-[#2a7a2a]
-                           hover:bg-[#1f5e1f] text-white
+                           gap-2 rounded-lg bg-[color:var(--green-600)]
+                           hover:bg-[color:var(--green-700)] text-white
                            px-4 py-2.5 text-sm font-medium
                            transition-colors"
               >
@@ -426,7 +426,7 @@ export default function BulkProductEdit() {
                 type="checkbox"
                 checked={includeArchived}
                 onChange={(e) => setIncludeArchived(e.target.checked)}
-                className="w-4 h-4 mt-0.5 accent-[#2a7a2a]"
+                className="w-4 h-4 mt-0.5 accent-[color:var(--green-600)]"
               />
 
               <div>
@@ -586,7 +586,7 @@ export default function BulkProductEdit() {
 
               <span
                 className="mt-4 text-sm font-semibold
-                               text-[#2a7a2a]"
+                               text-[color:var(--green-600)]"
               >
                 Browse files
               </span>
@@ -615,7 +615,7 @@ export default function BulkProductEdit() {
               disabled={!file || busy !== null}
               className="inline-flex justify-center items-center
                          gap-2 rounded-xl px-5 py-3
-                         bg-[#2a7a2a] hover:bg-[#1f5e1f]
+                         bg-[color:var(--green-600)] hover:bg-[color:var(--green-700)]
                          text-white text-sm font-semibold
                          disabled:bg-gray-200
                          disabled:text-gray-400
@@ -997,7 +997,7 @@ export default function BulkProductEdit() {
                     disabled={!file || busy !== null}
                     className="inline-flex items-center
                                justify-center gap-2 rounded-xl
-                               bg-[#2a7a2a] hover:bg-[#163e16]
+                               bg-[color:var(--green-600)] hover:bg-[color:var(--green-800)]
                                px-5 py-3 text-sm font-semibold
                                text-white disabled:opacity-50
                                disabled:cursor-not-allowed
@@ -1105,8 +1105,8 @@ export default function BulkProductEdit() {
                 onClick={() => void send(true)}
                 disabled={busy !== null}
                 className="inline-flex items-center justify-center
-                           gap-2 rounded-xl bg-[#2a7a2a]
-                           hover:bg-[#1f5e1f] px-5 py-2.5
+                           gap-2 rounded-xl bg-[color:var(--green-600)]
+                           hover:bg-[color:var(--green-700)] px-5 py-2.5
                            text-sm font-semibold text-white
                            disabled:opacity-50
                            disabled:cursor-not-allowed

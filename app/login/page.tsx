@@ -11,7 +11,7 @@ export default function LoginPage() {
     <div className="min-h-[80vh] flex items-center justify-center px-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="font-display text-3xl text-[#163e16] mb-1">
+          <h1 className="font-display text-3xl text-[color:var(--green-800)] mb-1">
             Welcome back
           </h1>
 

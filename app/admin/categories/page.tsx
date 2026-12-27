@@ -98,7 +98,7 @@ export default function AdminCategoriesPage() {
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
-      <h1 className="text-2xl font-bold text-[#163e16] mb-6">Categories</h1>
+      <h1 className="text-2xl font-bold text-[color:var(--green-800)] mb-6">Categories</h1>
 
       {/* CREATE */}
       <div className="bg-white border rounded-2xl p-4 mb-6 flex gap-3">
@@ -119,7 +119,7 @@ export default function AdminCategoriesPage() {
         <button
           onClick={createCategory}
           disabled={creating}
-          className="bg-[#2a7a2a] text-white px-4 rounded-xl flex items-center gap-2 disabled:opacity-60"
+          className="bg-[color:var(--green-600)] text-white px-4 rounded-xl flex items-center gap-2 disabled:opacity-60"
         >
           {creating ? (
             <Loader2 size={16} className="animate-spin" />
@@ -142,7 +142,7 @@ export default function AdminCategoriesPage() {
 
               <div>
                 <div className="flex flex-wrap gap-2 items-center">
-                  <p className="font-semibold text-[#163e16]">{cat.name}</p>
+                  <p className="font-semibold text-[color:var(--green-800)]">{cat.name}</p>
                   <span>&bull;</span>
                   <p className="text-gray-500 text-sm">{cat.id}</p>
                 </div>

@@ -50,7 +50,7 @@ export default async function BlogPostPage({
 
       <ReadingProgress />
 
-      <div className="bg-[#fefcf8] min-h-screen">
+      <div className="bg-[color:var(--cream)] min-h-screen">
         {/* Hero Image */}
         {post.coverImage && (
           <div className="relative h-[65vh] w-full">

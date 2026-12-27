@@ -50,7 +50,7 @@ export default function AdminImportProductsPage() {
       <Link
         href="/admin/products"
         className="inline-flex items-center gap-2 text-sm font-medium
-                   text-gray-500 hover:text-[#2a7a2a] transition-colors"
+                   text-gray-500 hover:text-[color:var(--green-600)] transition-colors"
       >
         <ArrowLeft size={16} />
         Back to products
@@ -65,7 +65,7 @@ export default function AdminImportProductsPage() {
           <div
             className="hidden sm:flex h-14 w-14 shrink-0
                           items-center justify-center rounded-2xl
-                          bg-[#163e16] text-white shadow-sm"
+                          bg-[color:var(--green-800)] text-white shadow-sm"
           >
             <Package size={27} />
           </div>
@@ -73,7 +73,7 @@ export default function AdminImportProductsPage() {
           <div>
             <p
               className="text-xs font-semibold uppercase
-                          tracking-widest text-[#2a7a2a] mb-1"
+                          tracking-widest text-[color:var(--green-600)] mb-1"
             >
               Catalogue management
             </p>
@@ -138,7 +138,7 @@ export default function AdminImportProductsPage() {
                   focus-visible:ring-green-500
                   ${
                     active
-                      ? "border-[#2a7a2a] bg-white shadow-sm"
+                      ? "border-[color:var(--green-600)] bg-white shadow-sm"
                       : "border-gray-200 bg-white hover:border-green-300"
                   }`}
               >
@@ -147,7 +147,7 @@ export default function AdminImportProductsPage() {
                     className={`w-12 h-12 rounded-xl flex
                       items-center justify-center ${
                         active
-                          ? "bg-[#2a7a2a] text-white"
+                          ? "bg-[color:var(--green-600)] text-white"
                           : "bg-gray-100 text-gray-500"
                       }`}
                   >
@@ -155,7 +155,7 @@ export default function AdminImportProductsPage() {
                   </div>
 
                   {active ? (
-                    <CheckCircle2 size={22} className="text-[#2a7a2a]" />
+                    <CheckCircle2 size={22} className="text-[color:var(--green-600)]" />
                   ) : (
                     <ArrowRight
                       size={20}
@@ -169,7 +169,7 @@ export default function AdminImportProductsPage() {
                 <div className="mt-4">
                   <h3
                     className={`text-lg font-bold ${
-                      active ? "text-[#163e16]" : "text-gray-800"
+                      active ? "text-[color:var(--green-800)]" : "text-gray-800"
                     }`}
                   >
                     {item.title}

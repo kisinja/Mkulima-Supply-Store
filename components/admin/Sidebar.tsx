@@ -27,7 +27,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
     <aside
       className={[
         // Base styles
-        "fixed inset-y-0 left-0 z-30 flex w-64 flex-col bg-[#163e16] text-white",
+        "fixed inset-y-0 left-0 z-30 flex w-64 flex-col bg-[color:var(--green-800)] text-white",
         "transition-transform duration-300 ease-in-out",
         // Mobile: slide in/out
         open ? "translate-x-0" : "-translate-x-full",

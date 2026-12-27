@@ -80,12 +80,12 @@ export function CartDrawer() {
           <div className="border-t border-gray-100 px-5 py-4 space-y-3">
             <div className="flex justify-between items-center">
               <span className="text-sm text-gray-500">Total</span>
-              <span className="text-xl font-bold text-[#163e16]">{formatKES(totalAmount)}</span>
+              <span className="text-xl font-bold text-[color:var(--green-800)]">{formatKES(totalAmount)}</span>
             </div>
             <Link
               href="/checkout"
               onClick={closeCart}
-              className="w-full bg-[#2a7a2a] hover:bg-[#163e16] text-white py-3.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all"
+              className="w-full bg-[color:var(--green-600)] hover:bg-[color:var(--green-800)] text-white py-3.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all"
             >
               Checkout with M-Pesa →
             </Link>

@@ -41,7 +41,7 @@ export default async function OrdersPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-12">
-      <h1 className="font-display text-3xl text-[#163e16] mb-8">My Orders</h1>
+      <h1 className="font-display text-3xl text-[color:var(--green-800)] mb-8">My Orders</h1>
 
       {orders.length === 0 ? (
         <div className="text-center py-16 text-gray-400">

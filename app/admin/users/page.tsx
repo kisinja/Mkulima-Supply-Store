@@ -38,7 +38,7 @@ export default function AdminUsersPage() {
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
-      <h1 className="text-2xl font-bold text-[#163e16] mb-6">
+      <h1 className="text-2xl font-bold text-[color:var(--green-800)] mb-6">
         Users
       </h1>
 
@@ -54,7 +54,7 @@ export default function AdminUsersPage() {
               </div>
 
               <div>
-                <p className="font-semibold text-[#163e16]">
+                <p className="font-semibold text-[color:var(--green-800)]">
                   {user.name}
                 </p>
                 <p className="text-sm text-gray-500">

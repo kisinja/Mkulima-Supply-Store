@@ -98,7 +98,7 @@ export default function NewBlogPost() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-8 bg-[#fefcf8]">
+    <div className="max-w-7xl mx-auto p-8 bg-[color:var(--cream)]">
       <div className="flex justify-between items-center mb-10">
         <h1 className="text-4xl font-playfair text-green-900">
           Create New Article
