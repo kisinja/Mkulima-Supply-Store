@@ -384,9 +384,7 @@ function toRgb(h: string): [number, number, number] {
 function toHex([r, g, b]: [number, number, number]): string {
   return (
     "#" +
-    [r, g, b]
-      .map((c) => Math.round(c).toString(16).padStart(2, "0"))
-      .join("")
+    [r, g, b].map((c) => Math.round(c).toString(16).padStart(2, "0")).join("")
   );
 }
 
@@ -410,7 +408,10 @@ export function buildPalette(
   brand: string,
   dark: string,
 ): Record<string, string> {
-  if (brand === DEFAULT_SETTINGS.colors.brand && dark === DEFAULT_SETTINGS.colors.dark) {
+  if (
+    brand === DEFAULT_SETTINGS.colors.brand &&
+    dark === DEFAULT_SETTINGS.colors.dark
+  ) {
     return { ...DEFAULT_PALETTE };
   }
   const white = "#ffffff";
