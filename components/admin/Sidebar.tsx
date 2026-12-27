@@ -12,6 +12,7 @@ const links = [
   { name: "Orders", href: "/admin/orders", icon: "🛒" },
   { name: "Categories", href: "/admin/categories", icon: "🗂️" },
   { name: "Users", href: "/admin/users", icon: "👥" },
+  { name: "Site Settings", href: "/admin/settings", icon: "⚙️" },
 ];
 
 interface SidebarProps {

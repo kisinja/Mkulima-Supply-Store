@@ -16,8 +16,15 @@ import { useCart } from "@/store/cart";
 import { useAuth } from "@/store/auth";
 import { useState, useEffect } from "react";
 import { showToast } from "../ui/Toaster";
+import type { SiteSettings } from "@/lib/site-settings";
 
-export function Navbar() {
+export function Navbar({
+  brand,
+  logo,
+}: {
+  brand: SiteSettings["brand"];
+  logo: SiteSettings["logo"];
+}) {
   const { count, openCart } = useCart();
   const { user, fetchUser, clearUser, hasFetched } = useAuth();
 
@@ -52,25 +59,48 @@ export function Navbar() {
   };
 
   return (
-    <header className="bg-[#163e16] sticky top-0 z-50 shadow-md">
-      <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+    <header className="bg-[color:var(--green-800)] sticky top-0 z-50 shadow-md">
+      <div className="max-w-6xl mx-auto px-4 min-h-16 py-2 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-            <Leaf size={16} className="text-white" />
-          </div>
-
-          <div className="hidden sm:block">
-            <div
-              className="text-white font-semibold text-lg leading-tight"
-              style={{ fontFamily: "Playfair Display, serif" }}
-            >
-              Mkulima Supply Store
+          {logo.desktopUrl || logo.mobileUrl ? (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={logo.mobileUrl || logo.desktopUrl}
+                alt={brand.name}
+                style={{ height: logo.mobileHeight }}
+                className="w-auto md:hidden"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={logo.desktopUrl || logo.mobileUrl}
+                alt={brand.name}
+                style={{ height: logo.desktopHeight }}
+                className="hidden w-auto md:block"
+              />
+            </>
+          ) : (
+            <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+              <Leaf size={16} className="text-white" />
             </div>
+          )}
 
-            <div className="text-green-300 text-[10px] tracking-widest uppercase leading-tight">
-              Agrovet
+          {(logo.showName || !(logo.desktopUrl || logo.mobileUrl)) && (
+            <div className="hidden sm:block">
+              <div
+                className="text-white font-semibold text-lg leading-tight"
+                style={{ fontFamily: "var(--font-heading)" }}
+              >
+                {brand.name}
+              </div>
+
+              {brand.tagline && (
+                <div className="text-green-300 text-[10px] tracking-widest uppercase leading-tight">
+                  {brand.tagline}
+                </div>
+              )}
             </div>
-          </div>
+          )}
         </Link>
 
         <nav className="hidden md:flex items-center gap-12">
@@ -192,7 +222,7 @@ export function Navbar() {
 
       {/* Mobile Menu */}
       {menuOpen && (
-        <div className="md:hidden bg-[#1f5e1f] border-t border-white/10 px-4 py-3 space-y-1">
+        <div className="md:hidden bg-[color:var(--green-700)] border-t border-white/10 px-4 py-3 space-y-1">
           <Link
             href="/"
             onClick={() => setMenuOpen(false)}

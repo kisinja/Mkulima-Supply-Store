@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Sprout, BookOpen, ShoppingBag, Phone, ArrowRight } from "lucide-react";
 import Furrows from "@/components/layout/furrows";
+import { getSiteSettings } from "@/lib/site-settings-server";
 
 export const metadata: Metadata = {
   title: "About Us | Mkulima Supply",
@@ -9,7 +10,9 @@ export const metadata: Metadata = {
     "Learn about Mkulima Supply and our mission to make quality agricultural products and farming information accessible to Kenyan farmers.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { about } = await getSiteSettings();
+
   return (
     <main className="min-h-screen bg-cream">
       {/* Hero */}
@@ -17,19 +20,15 @@ export default function AboutPage() {
         <div className="mx-auto max-w-4xl pb-16">
           <p className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-[var(--earth-300)]">
             <Sprout className="h-4 w-4" />
-            About Mkulima Supply
+            {about.eyebrow}
           </p>
 
           <h1 className="font-display text-4xl leading-tight tracking-tight sm:text-6xl">
-            Supporting better
-            <br />
-            farming in Kenya
+            <span className="whitespace-pre-line">{about.title}</span>
           </h1>
 
           <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--cream)]/70">
-            An agricultural marketplace focused on making quality farming
-            products and useful agricultural information more accessible to
-            farmers across Kenya.
+            {about.intro}
           </p>
         </div>
 
@@ -46,12 +45,33 @@ export default function AboutPage() {
             Our Mission
           </p>
           <p className="font-display text-2xl italic leading-relaxed text-[var(--green-900)] sm:text-3xl">
-            "We believe farmers should be able to discover agricultural
-            products, understand how to use them, and access useful farming
-            knowledge — all from one convenient platform."
+            &ldquo;{about.mission}&rdquo;
           </p>
         </div>
       </section>
+
+      {(about.storyTitle || about.story) && (
+        <section className="mx-auto max-w-4xl px-6 pb-16">
+          {about.storyTitle && (
+            <h2 className="font-display text-3xl text-[var(--green-900)]">
+              {about.storyTitle}
+            </h2>
+          )}
+          {about.imageUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={about.imageUrl}
+              alt=""
+              className="mt-6 w-full rounded-xl object-cover"
+            />
+          )}
+          <div className="mt-6 space-y-4 leading-7 text-[var(--green-800)]/80">
+            {about.story.split(/\n\s*\n/).map((para, i) => (
+              <p key={i}>{para}</p>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="mx-auto max-w-4xl px-6">
         <Furrows tone="light" />

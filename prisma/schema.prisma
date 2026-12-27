@@ -187,6 +187,12 @@ model AIMessage {
   @@index([conversationId])
 }
 
+model SiteSettings {
+  id        String   @id @default("main")
+  data      Json
+  updatedAt DateTime @updatedAt
+}
+
 enum Role {
   CUSTOMER
   ADMIN

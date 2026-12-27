@@ -5,12 +5,14 @@ import { CartDrawer } from "@/components/shop/CartDrawer";
 import { Toaster } from "@/components/ui/Toaster";
 import Footer from "@/components/layout/Footer";
 import Script from "next/script";
+import { getSiteSettings } from "@/lib/site-settings-server";
+import { themeCss, fontsHref } from "@/lib/site-settings";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.mkulimasupply.store";
 const SITE_NAME = "Mkulima Supply Store Agrovet";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: "Mkulima Supply Store Agrovet | Quality Farm Inputs Kenya",
@@ -75,11 +77,29 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await getSiteSettings();
+  return {
+    ...baseMetadata,
+    ...(s.faviconUrl
+      ? {
+          icons: {
+            icon: s.faviconUrl,
+            shortcut: s.faviconUrl,
+            apple: s.faviconUrl,
+          },
+        }
+      : {}),
+  };
+}
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const settings = await getSiteSettings();
+
   return (
     <html lang="en-KE">
       <head>
@@ -103,16 +123,17 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap"
+          href={fontsHref(settings.fonts.heading, settings.fonts.body)}
           rel="stylesheet"
         />
+        <style dangerouslySetInnerHTML={{ __html: themeCss(settings) }} />
       </head>
-      <body className="min-h-screen bg-[#fefcf8] text-gray-900 antialiased">
-        <Navbar />
+      <body className="min-h-screen bg-[color:var(--cream)] text-gray-900 antialiased">
+        <Navbar brand={settings.brand} logo={settings.logo} />
         <main className="pb-12">{children}</main>
         <CartDrawer />
         <Toaster />
-        <Footer SITE_NAME={SITE_NAME} />
+        <Footer settings={settings} />
 
         {/* Google AdSense */}
         <Script
