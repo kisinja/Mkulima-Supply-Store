@@ -144,25 +144,23 @@ export default async function HomePage() {
         })()
       )}
 
-      {/* Trust strip */}
-      <div className="bg-[#fdf8f0] border-y border-[#e8ddd0] py-3 px-4">
-        <div className="max-w-5xl mx-auto flex flex-wrap justify-center gap-6">
-          {[
-            { icon: "🚚", text: "Free delivery above KES 2,000" },
-            { icon: "✅", text: "KEPHIS certified inputs" },
-            { icon: "📱", text: "Pay via M-Pesa" },
-            { icon: "💬", text: "WhatsApp support" },
-          ].map(({ icon, text }) => (
-            <div
-              key={text}
-              className="flex items-center gap-2 text-sm text-gray-500 font-medium"
-            >
-              <span>{icon}</span>
-              <span>{text}</span>
+      {/* Highlights strip (editable in Website Settings) */}
+      {settings.home.highlightsEnabled &&
+        settings.home.highlights.length > 0 && (
+          <div className="bg-[#fdf8f0] border-y border-[#e8ddd0] py-3 px-4">
+            <div className="max-w-5xl mx-auto flex flex-wrap justify-center gap-6">
+              {settings.home.highlights.map(({ id, icon, text }) => (
+                <div
+                  key={id}
+                  className="flex items-center gap-2 text-sm text-gray-500 font-medium"
+                >
+                  {icon && <span>{icon}</span>}
+                  <span>{text}</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
+        )}
 
       {/* Categories */}
       <section className="max-w-6xl mx-auto px-4 py-12">

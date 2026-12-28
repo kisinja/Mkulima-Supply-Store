@@ -10,25 +10,20 @@ import {
   FONT_KEYS,
   LOGO_LIMITS,
   MAX_BANNERS,
+  MAX_HIGHLIGHTS,
   PALETTE_STEPS,
   SOCIAL_KEYS,
   buildPalette,
   fontsHref,
   type Banner,
+  type Highlight,
   type FontKey,
   type SiteSettings,
   type SocialKey,
 } from "@/lib/site-settings";
 
 type Tab = "branding" | "theme" | "home" | "about" | "footer";
-type Section =
-  | "brand"
-  | "logo"
-  | "colors"
-  | "fonts"
-  | "home"
-  | "about"
-  | "footer";
+type Section = "brand" | "logo" | "colors" | "fonts" | "home" | "about" | "footer";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "branding", label: "Logo & Favicon" },
@@ -71,9 +66,7 @@ function Field({
   return (
     <label className="block">
       <span className="text-sm font-medium text-gray-800">{label}</span>
-      {hint && (
-        <span className="mt-0.5 block text-xs text-gray-500">{hint}</span>
-      )}
+      {hint && <span className="mt-0.5 block text-xs text-gray-500">{hint}</span>}
       <div className="mt-1.5">{children}</div>
     </label>
   );
@@ -202,6 +195,12 @@ function Slider({
   );
 }
 
+const EMOJI_CHOICES = ["🚚", "✅", "📱", "💬", "🌱", "🔒", "⭐", "💰", "📞", "🕒", "🏆", "🐄"];
+
+function newHighlight(): Highlight {
+  return { id: Math.random().toString(36).slice(2, 10), icon: "✅", text: "" };
+}
+
 function newBanner(): Banner {
   return {
     id: Math.random().toString(36).slice(2, 10),
@@ -275,9 +274,7 @@ export default function WebsiteSettingsPage() {
       ...s,
       home: {
         ...s.home,
-        banners: s.home.banners.map((b, i) =>
-          i === index ? { ...b, ...values } : b,
-        ),
+        banners: s.home.banners.map((b, i) => (i === index ? { ...b, ...values } : b)),
       },
     }));
   }
@@ -292,13 +289,45 @@ export default function WebsiteSettingsPage() {
     });
   }
 
-  function removeBanner(index: number) {
+  function patchHighlight(index: number, values: Partial<Highlight>) {
     setSettings((s) => ({
       ...s,
       home: {
         ...s.home,
-        banners: s.home.banners.filter((_, i) => i !== index),
+        highlights: s.home.highlights.map((h, i) => (i === index ? { ...h, ...values } : h)),
       },
+    }));
+  }
+
+  function moveHighlight(index: number, dir: -1 | 1) {
+    setSettings((s) => {
+      const next = [...s.home.highlights];
+      const to = index + dir;
+      if (to < 0 || to >= next.length) return s;
+      [next[index], next[to]] = [next[to], next[index]];
+      return { ...s, home: { ...s.home, highlights: next } };
+    });
+  }
+
+  function removeHighlight(index: number) {
+    setSettings((s) => ({
+      ...s,
+      home: { ...s.home, highlights: s.home.highlights.filter((_, i) => i !== index) },
+    }));
+  }
+
+  function addHighlight() {
+    setSettings((s) =>
+      s.home.highlights.length >= MAX_HIGHLIGHTS
+        ? s
+        : { ...s, home: { ...s.home, highlights: [...s.home.highlights, newHighlight()] } },
+    );
+  }
+
+  function removeBanner(index: number) {
+    setSettings((s) => ({
+      ...s,
+      home: { ...s.home, banners: s.home.banners.filter((_, i) => i !== index) },
     }));
   }
 
@@ -306,10 +335,7 @@ export default function WebsiteSettingsPage() {
     setSettings((s) =>
       s.home.banners.length >= MAX_BANNERS
         ? s
-        : {
-            ...s,
-            home: { ...s.home, banners: [...s.home.banners, newBanner()] },
-          },
+        : { ...s, home: { ...s.home, banners: [...s.home.banners, newBanner()] } },
     );
   }
 
@@ -350,9 +376,7 @@ export default function WebsiteSettingsPage() {
   return (
     <div className="mx-auto max-w-4xl p-2 sm:p-6">
       <div className="mb-6">
-        <h1 className="font-display text-2xl text-gray-900">
-          Website Settings
-        </h1>
+        <h1 className="font-display text-2xl text-gray-900">Website Settings</h1>
         <p className="mt-0.5 text-sm text-gray-500">
           Change how the website looks and what it says. Nothing goes live until
           you click Save.
@@ -382,20 +406,14 @@ export default function WebsiteSettingsPage() {
         {tab === "branding" && (
           <>
             <Card title="Site name">
-              <Field
-                label="Site name"
-                hint="Shown next to the logo and in the footer."
-              >
+              <Field label="Site name" hint="Shown next to the logo and in the footer.">
                 <TextInput
                   value={brand.name}
                   maxLength={60}
                   onChange={(v) => patch("brand", { name: v })}
                 />
               </Field>
-              <Field
-                label="Tagline"
-                hint='Small text under the name, e.g. "Agrovet". Can be empty.'
-              >
+              <Field label="Tagline" hint='Small text under the name, e.g. "Agrovet". Can be empty.'>
                 <TextInput
                   value={brand.tagline}
                   maxLength={40}
@@ -447,9 +465,7 @@ export default function WebsiteSettingsPage() {
 
               {/* live preview */}
               <div>
-                <p className="mb-1.5 text-sm font-medium text-gray-800">
-                  Preview
-                </p>
+                <p className="mb-1.5 text-sm font-medium text-gray-800">Preview</p>
                 <div
                   className="flex items-center gap-4 rounded-lg px-4 py-3"
                   style={{ background: settings.colors.dark }}
@@ -458,24 +474,12 @@ export default function WebsiteSettingsPage() {
                     <>
                       <div className="text-center">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={desktopLogo}
-                          alt=""
-                          style={{ height: logo.desktopHeight }}
-                          className="w-auto"
-                        />
-                        <p className="mt-1 text-[10px] text-white/60">
-                          Desktop
-                        </p>
+                        <img src={desktopLogo} alt="" style={{ height: logo.desktopHeight }} className="w-auto" />
+                        <p className="mt-1 text-[10px] text-white/60">Desktop</p>
                       </div>
                       <div className="text-center">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={mobileLogo}
-                          alt=""
-                          style={{ height: logo.mobileHeight }}
-                          className="w-auto"
-                        />
+                        <img src={mobileLogo} alt="" style={{ height: logo.mobileHeight }} className="w-auto" />
                         <p className="mt-1 text-[10px] text-white/60">Mobile</p>
                       </div>
                     </>
@@ -486,9 +490,7 @@ export default function WebsiteSettingsPage() {
                   )}
                   {(logo.showName || !(desktopLogo || mobileLogo)) && (
                     <div style={{ fontFamily: "var(--font-heading), serif" }}>
-                      <div className="text-lg font-semibold text-white">
-                        {brand.name}
-                      </div>
+                      <div className="text-lg font-semibold text-white">{brand.name}</div>
                       {brand.tagline && (
                         <div className="text-[10px] uppercase tracking-widest text-white/60">
                           {brand.tagline}
@@ -507,9 +509,7 @@ export default function WebsiteSettingsPage() {
                 kind="favicon"
                 accept="image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml,image/jpeg,image/webp"
                 value={settings.faviconUrl}
-                onChange={(url) =>
-                  setSettings((s) => ({ ...s, faviconUrl: url }))
-                }
+                onChange={(url) => setSettings((s) => ({ ...s, faviconUrl: url }))}
                 previewClass="h-10"
               />
               <p className="text-xs text-gray-500">
@@ -588,9 +588,7 @@ export default function WebsiteSettingsPage() {
                   <select
                     className={inputCls}
                     value={settings.fonts.heading}
-                    onChange={(e) =>
-                      patch("fonts", { heading: e.target.value as FontKey })
-                    }
+                    onChange={(e) => patch("fonts", { heading: e.target.value as FontKey })}
                   >
                     {FONT_KEYS.map((f) => (
                       <option key={f} value={f}>
@@ -603,9 +601,7 @@ export default function WebsiteSettingsPage() {
                   <select
                     className={inputCls}
                     value={settings.fonts.body}
-                    onChange={(e) =>
-                      patch("fonts", { body: e.target.value as FontKey })
-                    }
+                    onChange={(e) => patch("fonts", { body: e.target.value as FontKey })}
                   >
                     {FONT_KEYS.map((f) => (
                       <option key={f} value={f}>
@@ -655,14 +651,108 @@ export default function WebsiteSettingsPage() {
               </Field>
             </Card>
 
-            <Card
-              title={`Homepage banners (${settings.home.banners.length}/${MAX_BANNERS})`}
-            >
+            <Card title={`Highlights strip (${settings.home.highlights.length}/${MAX_HIGHLIGHTS})`}>
+              <p className="text-xs text-gray-500">
+                The row of short selling points under the top banner, such as
+                “Free delivery above KES 2,000”. Items with empty text are
+                removed when you save.
+              </p>
+
+              <Toggle
+                checked={settings.home.highlightsEnabled}
+                onChange={(v) => patch("home", { highlightsEnabled: v })}
+                label="Show the highlights strip on the homepage"
+              />
+
+              {settings.home.highlights.map((h, i) => (
+                <div key={h.id} className="rounded-xl border border-gray-200 p-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      className={`${inputCls} w-16 text-center text-lg`}
+                      value={h.icon}
+                      maxLength={8}
+                      aria-label="Icon (emoji)"
+                      onChange={(e) => patchHighlight(i, { icon: e.target.value })}
+                    />
+                    <input
+                      className={`${inputCls} min-w-[12rem] flex-1`}
+                      value={h.text}
+                      maxLength={60}
+                      placeholder="e.g. Free delivery above KES 2,000"
+                      aria-label="Text"
+                      onChange={(e) => patchHighlight(i, { text: e.target.value })}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => moveHighlight(i, -1)}
+                      disabled={i === 0}
+                      className="rounded border border-gray-200 px-2 py-1 text-xs disabled:opacity-40"
+                      aria-label="Move up"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveHighlight(i, 1)}
+                      disabled={i === settings.home.highlights.length - 1}
+                      className="rounded border border-gray-200 px-2 py-1 text-xs disabled:opacity-40"
+                      aria-label="Move down"
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removeHighlight(i)}
+                      className="rounded border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {EMOJI_CHOICES.map((emoji) => (
+                      <button
+                        key={emoji}
+                        type="button"
+                        onClick={() => patchHighlight(i, { icon: emoji })}
+                        className="rounded px-1.5 py-0.5 text-base hover:bg-gray-100"
+                        aria-label={`Use ${emoji}`}
+                      >
+                        {emoji}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+              <button
+                type="button"
+                onClick={addHighlight}
+                disabled={settings.home.highlights.length >= MAX_HIGHLIGHTS}
+                className="rounded-lg border border-green-600 px-4 py-2 text-sm font-medium text-green-700 transition-colors hover:bg-green-50 disabled:opacity-50"
+              >
+                + Add highlight
+              </button>
+
+              {settings.home.highlightsEnabled && settings.home.highlights.some((h) => h.text.trim()) && (
+                <div className="flex flex-wrap justify-center gap-6 rounded-lg border border-gray-200 bg-[#fdf8f0] px-4 py-3">
+                  {settings.home.highlights
+                    .filter((h) => h.text.trim())
+                    .map((h) => (
+                      <div key={h.id} className="flex items-center gap-2 text-sm font-medium text-gray-500">
+                        <span>{h.icon}</span>
+                        <span>{h.text}</span>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </Card>
+
+            <Card title={`Homepage banners (${settings.home.banners.length}/${MAX_BANNERS})`}>
               <p className="text-xs text-gray-500">
                 While at least one active banner has an image, the banners
                 replace the weather message at the top of the homepage. Switch
-                them all off (or delete them) to bring the weather message back.
-                With more than one banner, they slide automatically.
+                them all off (or delete them) to bring the weather message
+                back. With more than one banner, they slide automatically.
               </p>
 
               {settings.home.banners.length === 0 && (
@@ -672,14 +762,9 @@ export default function WebsiteSettingsPage() {
               )}
 
               {settings.home.banners.map((b, i) => (
-                <div
-                  key={b.id}
-                  className="space-y-4 rounded-xl border border-gray-200 p-4"
-                >
+                <div key={b.id} className="space-y-4 rounded-xl border border-gray-200 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-gray-900">
-                      Banner {i + 1}
-                    </p>
+                    <p className="text-sm font-semibold text-gray-900">Banner {i + 1}</p>
                     <div className="flex items-center gap-2">
                       <Toggle
                         checked={b.active}
@@ -734,37 +819,17 @@ export default function WebsiteSettingsPage() {
                   />
 
                   <Field label="Heading">
-                    <TextInput
-                      value={b.heading}
-                      maxLength={120}
-                      onChange={(v) => patchBanner(i, { heading: v })}
-                    />
+                    <TextInput value={b.heading} maxLength={120} onChange={(v) => patchBanner(i, { heading: v })} />
                   </Field>
                   <Field label="Sub-heading">
-                    <TextArea
-                      value={b.subheading}
-                      rows={2}
-                      maxLength={240}
-                      onChange={(v) => patchBanner(i, { subheading: v })}
-                    />
+                    <TextArea value={b.subheading} rows={2} maxLength={240} onChange={(v) => patchBanner(i, { subheading: v })} />
                   </Field>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field
-                      label="Button text"
-                      hint="Leave empty for no button."
-                    >
-                      <TextInput
-                        value={b.buttonText}
-                        maxLength={40}
-                        onChange={(v) => patchBanner(i, { buttonText: v })}
-                      />
+                    <Field label="Button text" hint="Leave empty for no button.">
+                      <TextInput value={b.buttonText} maxLength={40} onChange={(v) => patchBanner(i, { buttonText: v })} />
                     </Field>
                     <Field label="Button link" hint="e.g. /shop or https://…">
-                      <TextInput
-                        value={b.buttonLink}
-                        placeholder="/shop"
-                        onChange={(v) => patchBanner(i, { buttonLink: v })}
-                      />
+                      <TextInput value={b.buttonLink} placeholder="/shop" onChange={(v) => patchBanner(i, { buttonLink: v })} />
                     </Field>
                   </div>
                 </div>
@@ -786,62 +851,26 @@ export default function WebsiteSettingsPage() {
         {tab === "about" && (
           <Card title="About Us page">
             <Field label="Small heading above the title">
-              <TextInput
-                value={settings.about.eyebrow}
-                maxLength={60}
-                onChange={(v) => patch("about", { eyebrow: v })}
-              />
+              <TextInput value={settings.about.eyebrow} maxLength={60} onChange={(v) => patch("about", { eyebrow: v })} />
             </Field>
             <Field label="Page title" hint="Press Enter for a line break.">
-              <TextArea
-                value={settings.about.title}
-                rows={2}
-                maxLength={120}
-                onChange={(v) => patch("about", { title: v })}
-              />
+              <TextArea value={settings.about.title} rows={2} maxLength={120} onChange={(v) => patch("about", { title: v })} />
             </Field>
             <Field label="Introduction">
-              <TextArea
-                value={settings.about.intro}
-                rows={3}
-                maxLength={400}
-                onChange={(v) => patch("about", { intro: v })}
-              />
+              <TextArea value={settings.about.intro} rows={3} maxLength={400} onChange={(v) => patch("about", { intro: v })} />
             </Field>
             <Field label="Mission statement" hint="Shown as a large quote.">
-              <TextArea
-                value={settings.about.mission}
-                rows={3}
-                maxLength={400}
-                onChange={(v) => patch("about", { mission: v })}
-              />
+              <TextArea value={settings.about.mission} rows={3} maxLength={400} onChange={(v) => patch("about", { mission: v })} />
             </Field>
 
             <div className="border-t border-gray-100 pt-4">
-              <p className="mb-3 text-sm font-semibold text-gray-900">
-                Our story (optional section)
-              </p>
+              <p className="mb-3 text-sm font-semibold text-gray-900">Our story (optional section)</p>
               <div className="space-y-4">
-                <Field
-                  label="Section title"
-                  hint="Leave title and story empty to hide this section."
-                >
-                  <TextInput
-                    value={settings.about.storyTitle}
-                    maxLength={80}
-                    onChange={(v) => patch("about", { storyTitle: v })}
-                  />
+                <Field label="Section title" hint="Leave title and story empty to hide this section.">
+                  <TextInput value={settings.about.storyTitle} maxLength={80} onChange={(v) => patch("about", { storyTitle: v })} />
                 </Field>
-                <Field
-                  label="Story"
-                  hint="Leave a blank line between paragraphs."
-                >
-                  <TextArea
-                    value={settings.about.story}
-                    rows={10}
-                    maxLength={6000}
-                    onChange={(v) => patch("about", { story: v })}
-                  />
+                <Field label="Story" hint="Leave a blank line between paragraphs.">
+                  <TextArea value={settings.about.story} rows={10} maxLength={6000} onChange={(v) => patch("about", { story: v })} />
                 </Field>
                 <ImageField
                   label="Story image (optional)"
@@ -856,8 +885,8 @@ export default function WebsiteSettingsPage() {
             </div>
 
             <p className="text-xs text-gray-500">
-              The “What we offer”, “Our approach” and “Get in touch” sections of
-              the About page stay as they are.
+              The “What we offer”, “Our approach” and “Get in touch” sections
+              of the About page stay as they are.
             </p>
           </Card>
         )}
@@ -867,52 +896,24 @@ export default function WebsiteSettingsPage() {
           <>
             <Card title="Footer & contact details">
               <Field label="Short description">
-                <TextArea
-                  value={settings.footer.description}
-                  rows={3}
-                  maxLength={300}
-                  onChange={(v) => patch("footer", { description: v })}
-                />
+                <TextArea value={settings.footer.description} rows={3} maxLength={300} onChange={(v) => patch("footer", { description: v })} />
               </Field>
               <Field label="Shop address" hint="Shown in the footer.">
-                <TextInput
-                  value={settings.footer.address}
-                  maxLength={160}
-                  onChange={(v) => patch("footer", { address: v })}
-                />
+                <TextInput value={settings.footer.address} maxLength={160} onChange={(v) => patch("footer", { address: v })} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Phone number">
-                  <TextInput
-                    value={settings.footer.phone}
-                    maxLength={30}
-                    onChange={(v) => patch("footer", { phone: v })}
-                  />
+                  <TextInput value={settings.footer.phone} maxLength={30} onChange={(v) => patch("footer", { phone: v })} />
                 </Field>
-                <Field
-                  label="WhatsApp number"
-                  hint="Digits only, with country code, e.g. 254746403931."
-                >
-                  <TextInput
-                    value={settings.footer.whatsapp}
-                    maxLength={20}
-                    onChange={(v) => patch("footer", { whatsapp: v })}
-                  />
+                <Field label="WhatsApp number" hint="Digits only, with country code, e.g. 254746403931.">
+                  <TextInput value={settings.footer.whatsapp} maxLength={20} onChange={(v) => patch("footer", { whatsapp: v })} />
                 </Field>
               </div>
               <Field label="Email (optional)">
-                <TextInput
-                  value={settings.footer.email}
-                  maxLength={120}
-                  onChange={(v) => patch("footer", { email: v })}
-                />
+                <TextInput value={settings.footer.email} maxLength={120} onChange={(v) => patch("footer", { email: v })} />
               </Field>
               <Field label="Bottom line text">
-                <TextInput
-                  value={settings.footer.tagline}
-                  maxLength={120}
-                  onChange={(v) => patch("footer", { tagline: v })}
-                />
+                <TextInput value={settings.footer.tagline} maxLength={120} onChange={(v) => patch("footer", { tagline: v })} />
               </Field>
             </Card>
 
@@ -926,9 +927,7 @@ export default function WebsiteSettingsPage() {
                     value={settings.footer.socials[k]}
                     placeholder="https://"
                     onChange={(v) =>
-                      patch("footer", {
-                        socials: { ...settings.footer.socials, [k]: v },
-                      })
+                      patch("footer", { socials: { ...settings.footer.socials, [k]: v } })
                     }
                   />
                 </Field>

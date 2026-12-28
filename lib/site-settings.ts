@@ -62,6 +62,12 @@ export interface Banner {
   buttonLink: string;
 }
 
+export interface Highlight {
+  id: string;
+  icon: string; // an emoji, e.g. "🚚"
+  text: string;
+}
+
 export interface SiteSettings {
   brand: { name: string; tagline: string };
   logo: {
@@ -76,6 +82,8 @@ export interface SiteSettings {
   fonts: { heading: FontKey; body: FontKey };
   home: {
     banners: Banner[];
+    highlightsEnabled: boolean;
+    highlights: Highlight[];
     categoriesHeading: string;
     featuredHeading: string;
   };
@@ -100,6 +108,7 @@ export interface SiteSettings {
 }
 
 export const MAX_BANNERS = 6;
+export const MAX_HIGHLIGHTS = 6;
 
 export const LOGO_LIMITS = {
   desktop: { min: 24, max: 80 },
@@ -127,6 +136,13 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   fonts: { heading: "Playfair Display", body: "DM Sans" },
   home: {
     banners: [],
+    highlightsEnabled: true,
+    highlights: [
+      { id: "h1", icon: "🚚", text: "Free delivery above KES 2,000" },
+      { id: "h2", icon: "✅", text: "KEPHIS certified inputs" },
+      { id: "h3", icon: "📱", text: "Pay via M-Pesa" },
+      { id: "h4", icon: "💬", text: "WhatsApp support" },
+    ],
     categoriesHeading: "Shop by Category",
     featuredHeading: "Featured Products",
   },
@@ -255,6 +271,23 @@ function cleanBanners(v: unknown): Banner[] {
   return out;
 }
 
+function cleanHighlights(v: unknown, fallback: Highlight[]): Highlight[] {
+  if (!Array.isArray(v)) return fallback.map((h) => ({ ...h }));
+  const out: Highlight[] = [];
+  for (const raw of v) {
+    if (out.length >= MAX_HIGHLIGHTS) break;
+    const h = obj(raw);
+    const text = str(h.text, 60, "");
+    if (!text) continue;
+    out.push({
+      id: str(h.id, 40, "") || Math.random().toString(36).slice(2, 10),
+      icon: str(h.icon, 8, ""),
+      text,
+    });
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- sanitize
 
 /**
@@ -312,6 +345,8 @@ export function sanitizeSettings(input: unknown): SiteSettings {
     },
     home: {
       banners: cleanBanners(home.banners),
+      highlightsEnabled: bool(home.highlightsEnabled, d.home.highlightsEnabled),
+      highlights: cleanHighlights(home.highlights, d.home.highlights),
       categoriesHeading: requiredStr(
         home.categoriesHeading,
         80,
@@ -384,7 +419,9 @@ function toRgb(h: string): [number, number, number] {
 function toHex([r, g, b]: [number, number, number]): string {
   return (
     "#" +
-    [r, g, b].map((c) => Math.round(c).toString(16).padStart(2, "0")).join("")
+    [r, g, b]
+      .map((c) => Math.round(c).toString(16).padStart(2, "0"))
+      .join("")
   );
 }
 
@@ -408,10 +445,7 @@ export function buildPalette(
   brand: string,
   dark: string,
 ): Record<string, string> {
-  if (
-    brand === DEFAULT_SETTINGS.colors.brand &&
-    dark === DEFAULT_SETTINGS.colors.dark
-  ) {
+  if (brand === DEFAULT_SETTINGS.colors.brand && dark === DEFAULT_SETTINGS.colors.dark) {
     return { ...DEFAULT_PALETTE };
   }
   const white = "#ffffff";
