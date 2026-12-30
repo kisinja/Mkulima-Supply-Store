@@ -11,6 +11,7 @@ import HomeBanners from "@/components/home/HomeBanners";
 import { getSiteSettings } from "@/lib/site-settings-server";
 import { whatsappHref } from "@/lib/site-settings";
 import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
+import AnnouncementBar from "@/components/home/AnnouncementBar";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.mkulimasupply.store";
@@ -75,6 +76,21 @@ export default async function HomePage() {
           __html: JSON.stringify(localBusinessJsonLd),
         }}
       />
+
+      {/* Announcement bar (editable in Website Settings) */}
+      {settings.home.announcement.enabled &&
+        settings.home.announcement.message && (
+          <AnnouncementBar
+            message={settings.home.announcement.message}
+            linkText={settings.home.announcement.linkText}
+            linkUrl={settings.home.announcement.linkUrl}
+            tone={settings.home.announcement.tone}
+            dismissible={settings.home.announcement.dismissible}
+            marquee={settings.home.announcement.marquee}
+            startsOn={settings.home.announcement.startsOn}
+            endsOn={settings.home.announcement.endsOn}
+          />
+        )}
 
       {/* Hero */}
       {banners.length > 0 ? (

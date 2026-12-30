@@ -130,7 +130,7 @@ export default async function RootLayout({
       </head>
       <body className="min-h-screen bg-[color:var(--cream)] text-gray-900 antialiased">
         <Navbar brand={settings.brand} logo={settings.logo} />
-        <main className="pb-12">{children}</main>
+        <main className="">{children}</main>
         <CartDrawer />
         <Toaster />
         <Footer settings={settings} />

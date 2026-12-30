@@ -74,6 +74,21 @@ export interface WhatsAppEnquiry {
   message: string; // pre-filled text the customer sees in WhatsApp
 }
 
+export const ANNOUNCEMENT_TONES = ["info", "promo", "alert"] as const;
+export type AnnouncementTone = (typeof ANNOUNCEMENT_TONES)[number];
+
+export interface Announcement {
+  enabled: boolean;
+  message: string;
+  linkText: string;
+  linkUrl: string;
+  tone: AnnouncementTone;
+  dismissible: boolean;
+  marquee: boolean; // scroll the message across the bar
+  startsOn: string; // "YYYY-MM-DD" or "" (show immediately)
+  endsOn: string; // "YYYY-MM-DD" or "" (never expires)
+}
+
 export interface SiteSettings {
   brand: { name: string; tagline: string };
   logo: {
@@ -88,6 +103,7 @@ export interface SiteSettings {
   fonts: { heading: FontKey; body: FontKey };
   home: {
     banners: Banner[];
+    announcement: Announcement;
     whatsappEnquiry: WhatsAppEnquiry;
     highlightsEnabled: boolean;
     highlights: Highlight[];
@@ -143,6 +159,17 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   fonts: { heading: "Playfair Display", body: "DM Sans" },
   home: {
     banners: [],
+    announcement: {
+      enabled: false,
+      message: "",
+      linkText: "",
+      linkUrl: "",
+      tone: "info",
+      dismissible: true,
+      marquee: true,
+      startsOn: "",
+      endsOn: "",
+    },
     whatsappEnquiry: {
       enabled: true,
       label: "WhatsApp Enquiry",
@@ -291,6 +318,37 @@ export function whatsappHref(number: string, message: string): string {
   return `https://wa.me/${n}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
 
+function isoDate(v: unknown): string {
+  if (typeof v !== "string") return "";
+  const s = v.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return "";
+  const d = new Date(`${s}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s
+    ? ""
+    : s;
+}
+
+function cleanAnnouncement(v: unknown): Announcement {
+  const a = obj(v);
+  const d = DEFAULT_SETTINGS.home.announcement;
+  const tone = (ANNOUNCEMENT_TONES as readonly string[]).includes(
+    a.tone as string,
+  )
+    ? (a.tone as AnnouncementTone)
+    : d.tone;
+  return {
+    enabled: bool(a.enabled, d.enabled),
+    message: str(a.message, 200, ""),
+    linkText: str(a.linkText, 30, ""),
+    linkUrl: linkUrl(a.linkUrl),
+    tone,
+    dismissible: bool(a.dismissible, d.dismissible),
+    marquee: bool(a.marquee, d.marquee),
+    startsOn: isoDate(a.startsOn),
+    endsOn: isoDate(a.endsOn),
+  };
+}
+
 function cleanHighlights(v: unknown, fallback: Highlight[]): Highlight[] {
   if (!Array.isArray(v)) return fallback.map((h) => ({ ...h }));
   const out: Highlight[] = [];
@@ -365,10 +423,22 @@ export function sanitizeSettings(input: unknown): SiteSettings {
     },
     home: {
       banners: cleanBanners(home.banners),
+      announcement: cleanAnnouncement(home.announcement),
       whatsappEnquiry: {
-        enabled: bool(obj(home.whatsappEnquiry).enabled, d.home.whatsappEnquiry.enabled),
-        label: requiredStr(obj(home.whatsappEnquiry).label, 30, d.home.whatsappEnquiry.label),
-        message: str(obj(home.whatsappEnquiry).message, 300, d.home.whatsappEnquiry.message),
+        enabled: bool(
+          obj(home.whatsappEnquiry).enabled,
+          d.home.whatsappEnquiry.enabled,
+        ),
+        label: requiredStr(
+          obj(home.whatsappEnquiry).label,
+          30,
+          d.home.whatsappEnquiry.label,
+        ),
+        message: str(
+          obj(home.whatsappEnquiry).message,
+          300,
+          d.home.whatsappEnquiry.message,
+        ),
       },
       highlightsEnabled: bool(home.highlightsEnabled, d.home.highlightsEnabled),
       highlights: cleanHighlights(home.highlights, d.home.highlights),
@@ -444,9 +514,7 @@ function toRgb(h: string): [number, number, number] {
 function toHex([r, g, b]: [number, number, number]): string {
   return (
     "#" +
-    [r, g, b]
-      .map((c) => Math.round(c).toString(16).padStart(2, "0"))
-      .join("")
+    [r, g, b].map((c) => Math.round(c).toString(16).padStart(2, "0")).join("")
   );
 }
 
@@ -470,7 +538,10 @@ export function buildPalette(
   brand: string,
   dark: string,
 ): Record<string, string> {
-  if (brand === DEFAULT_SETTINGS.colors.brand && dark === DEFAULT_SETTINGS.colors.dark) {
+  if (
+    brand === DEFAULT_SETTINGS.colors.brand &&
+    dark === DEFAULT_SETTINGS.colors.dark
+  ) {
     return { ...DEFAULT_PALETTE };
   }
   const white = "#ffffff";

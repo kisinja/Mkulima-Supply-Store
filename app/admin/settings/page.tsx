@@ -18,6 +18,8 @@ import {
   fontsHref,
   type Banner,
   type Highlight,
+  type Announcement,
+  ANNOUNCEMENT_TONES,
   whatsappHref,
   type FontKey,
   type SiteSettings,
@@ -221,6 +223,17 @@ const EMOJI_CHOICES = [
   "🐄",
 ];
 
+const TONE_LABELS: Record<Announcement["tone"], string> = {
+  info: "Green (news)",
+  promo: "Gold (offer)",
+  alert: "Red (important)",
+};
+const TONE_PREVIEW: Record<Announcement["tone"], string> = {
+  info: "bg-green-700 text-white",
+  promo: "bg-[#c8a265] text-green-900",
+  alert: "bg-red-600 text-white",
+};
+
 function newHighlight(): Highlight {
   return { id: Math.random().toString(36).slice(2, 10), icon: "✅", text: "" };
 }
@@ -313,6 +326,13 @@ export default function WebsiteSettingsPage() {
       [next[index], next[to]] = [next[to], next[index]];
       return { ...s, home: { ...s.home, banners: next } };
     });
+  }
+
+  function patchAnnouncement(values: Partial<Announcement>) {
+    setSettings((s) => ({
+      ...s,
+      home: { ...s.home, announcement: { ...s.home.announcement, ...values } },
+    }));
   }
 
   function patchHighlight(index: number, values: Partial<Highlight>) {
@@ -722,6 +742,116 @@ export default function WebsiteSettingsPage() {
                   onChange={(v) => patch("home", { featuredHeading: v })}
                 />
               </Field>
+            </Card>
+
+            <Card title="Announcement bar">
+              <p className="text-xs text-gray-500">
+                A slim message bar at the top of the homepage, just under the
+                menu. Good for offers, delivery notices or holiday opening
+                hours. Customers can close it, and it comes back when you change
+                the message.
+              </p>
+              <Toggle
+                checked={settings.home.announcement.enabled}
+                onChange={(v) => patchAnnouncement({ enabled: v })}
+                label="Show the announcement bar"
+              />
+              <Field
+                label="Message"
+                hint="Keep it short, one line if possible (max 200 characters)."
+              >
+                <TextArea
+                  value={settings.home.announcement.message}
+                  rows={2}
+                  maxLength={200}
+                  onChange={(v) => patchAnnouncement({ message: v })}
+                />
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Link text (optional)" hint='e.g. "Shop now"'>
+                  <TextInput
+                    value={settings.home.announcement.linkText}
+                    maxLength={30}
+                    onChange={(v) => patchAnnouncement({ linkText: v })}
+                  />
+                </Field>
+                <Field label="Link address" hint="e.g. /shop or https://…">
+                  <TextInput
+                    value={settings.home.announcement.linkUrl}
+                    placeholder="/shop"
+                    onChange={(v) => patchAnnouncement({ linkUrl: v })}
+                  />
+                </Field>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-800">Style</p>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {ANNOUNCEMENT_TONES.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => patchAnnouncement({ tone: t })}
+                      className={`rounded-full px-4 py-1.5 text-xs font-semibold ${TONE_PREVIEW[t]} ${
+                        settings.home.announcement.tone === t
+                          ? "ring-2 ring-offset-2 ring-gray-800"
+                          : "opacity-70 hover:opacity-100"
+                      }`}
+                    >
+                      {TONE_LABELS[t]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field
+                  label="Show from (optional)"
+                  hint="Leave empty to show straight away."
+                >
+                  <input
+                    type="date"
+                    className={inputCls}
+                    value={settings.home.announcement.startsOn}
+                    onChange={(e) =>
+                      patchAnnouncement({ startsOn: e.target.value })
+                    }
+                  />
+                </Field>
+                <Field
+                  label="Hide after (optional)"
+                  hint="The last day it shows. Leave empty to keep it up."
+                >
+                  <input
+                    type="date"
+                    className={inputCls}
+                    value={settings.home.announcement.endsOn}
+                    onChange={(e) =>
+                      patchAnnouncement({ endsOn: e.target.value })
+                    }
+                  />
+                </Field>
+              </div>
+              <Toggle
+                checked={settings.home.announcement.marquee}
+                onChange={(v) => patchAnnouncement({ marquee: v })}
+                label="Scroll the message across the bar (marquee)"
+              />
+              <Toggle
+                checked={settings.home.announcement.dismissible}
+                onChange={(v) => patchAnnouncement({ dismissible: v })}
+                label="Let customers close it"
+              />
+              {settings.home.announcement.message.trim() && (
+                <div
+                  className={`rounded-lg px-4 py-2.5 text-center text-sm ${TONE_PREVIEW[settings.home.announcement.tone]}`}
+                >
+                  📢 {settings.home.announcement.message}
+                  {settings.home.announcement.linkText && (
+                    <span className="ml-1 font-semibold underline">
+                      {settings.home.announcement.linkText}
+                    </span>
+                  )}
+                </div>
+              )}
             </Card>
 
             <Card title="WhatsApp enquiry button">
