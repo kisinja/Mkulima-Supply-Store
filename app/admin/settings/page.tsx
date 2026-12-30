@@ -26,20 +26,14 @@ import {
   type SocialKey,
 } from "@/lib/site-settings";
 
-type Tab = "branding" | "theme" | "home" | "about" | "footer";
-type Section =
-  | "brand"
-  | "logo"
-  | "colors"
-  | "fonts"
-  | "home"
-  | "about"
-  | "footer";
+type Tab = "branding" | "theme" | "home" | "product" | "about" | "footer";
+type Section = "brand" | "logo" | "colors" | "fonts" | "home" | "about" | "footer" | "productPage";
 
 const TABS: { key: Tab; label: string }[] = [
   { key: "branding", label: "Logo & Favicon" },
   { key: "theme", label: "Colours & Fonts" },
   { key: "home", label: "Homepage" },
+  { key: "product", label: "Product Page" },
   { key: "about", label: "About Us" },
   { key: "footer", label: "Footer & Social" },
 ];
@@ -77,9 +71,7 @@ function Field({
   return (
     <label className="block">
       <span className="text-sm font-medium text-gray-800">{label}</span>
-      {hint && (
-        <span className="mt-0.5 block text-xs text-gray-500">{hint}</span>
-      )}
+      {hint && <span className="mt-0.5 block text-xs text-gray-500">{hint}</span>}
       <div className="mt-1.5">{children}</div>
     </label>
   );
@@ -208,20 +200,7 @@ function Slider({
   );
 }
 
-const EMOJI_CHOICES = [
-  "🚚",
-  "✅",
-  "📱",
-  "💬",
-  "🌱",
-  "🔒",
-  "⭐",
-  "💰",
-  "📞",
-  "🕒",
-  "🏆",
-  "🐄",
-];
+const EMOJI_CHOICES = ["🚚", "✅", "📱", "💬", "🌱", "🔒", "⭐", "💰", "📞", "🕒", "🏆", "🐄"];
 
 const TONE_LABELS: Record<Announcement["tone"], string> = {
   info: "Green (news)",
@@ -311,9 +290,7 @@ export default function WebsiteSettingsPage() {
       ...s,
       home: {
         ...s.home,
-        banners: s.home.banners.map((b, i) =>
-          i === index ? { ...b, ...values } : b,
-        ),
+        banners: s.home.banners.map((b, i) => (i === index ? { ...b, ...values } : b)),
       },
     }));
   }
@@ -340,9 +317,7 @@ export default function WebsiteSettingsPage() {
       ...s,
       home: {
         ...s.home,
-        highlights: s.home.highlights.map((h, i) =>
-          i === index ? { ...h, ...values } : h,
-        ),
+        highlights: s.home.highlights.map((h, i) => (i === index ? { ...h, ...values } : h)),
       },
     }));
   }
@@ -360,10 +335,7 @@ export default function WebsiteSettingsPage() {
   function removeHighlight(index: number) {
     setSettings((s) => ({
       ...s,
-      home: {
-        ...s.home,
-        highlights: s.home.highlights.filter((_, i) => i !== index),
-      },
+      home: { ...s.home, highlights: s.home.highlights.filter((_, i) => i !== index) },
     }));
   }
 
@@ -371,23 +343,14 @@ export default function WebsiteSettingsPage() {
     setSettings((s) =>
       s.home.highlights.length >= MAX_HIGHLIGHTS
         ? s
-        : {
-            ...s,
-            home: {
-              ...s.home,
-              highlights: [...s.home.highlights, newHighlight()],
-            },
-          },
+        : { ...s, home: { ...s.home, highlights: [...s.home.highlights, newHighlight()] } },
     );
   }
 
   function removeBanner(index: number) {
     setSettings((s) => ({
       ...s,
-      home: {
-        ...s.home,
-        banners: s.home.banners.filter((_, i) => i !== index),
-      },
+      home: { ...s.home, banners: s.home.banners.filter((_, i) => i !== index) },
     }));
   }
 
@@ -395,10 +358,7 @@ export default function WebsiteSettingsPage() {
     setSettings((s) =>
       s.home.banners.length >= MAX_BANNERS
         ? s
-        : {
-            ...s,
-            home: { ...s.home, banners: [...s.home.banners, newBanner()] },
-          },
+        : { ...s, home: { ...s.home, banners: [...s.home.banners, newBanner()] } },
     );
   }
 
@@ -439,9 +399,7 @@ export default function WebsiteSettingsPage() {
   return (
     <div className="mx-auto max-w-4xl p-2 sm:p-6">
       <div className="mb-6">
-        <h1 className="font-display text-2xl text-gray-900">
-          Website Settings
-        </h1>
+        <h1 className="font-display text-2xl text-gray-900">Website Settings</h1>
         <p className="mt-0.5 text-sm text-gray-500">
           Change how the website looks and what it says. Nothing goes live until
           you click Save.
@@ -455,11 +413,10 @@ export default function WebsiteSettingsPage() {
             key={t.key}
             type="button"
             onClick={() => setTab(t.key)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-              tab === t.key
+            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${tab === t.key
                 ? "bg-green-700 text-white"
                 : "bg-white text-gray-600 hover:bg-green-50"
-            }`}
+              }`}
           >
             {t.label}
           </button>
@@ -471,20 +428,14 @@ export default function WebsiteSettingsPage() {
         {tab === "branding" && (
           <>
             <Card title="Site name">
-              <Field
-                label="Site name"
-                hint="Shown next to the logo and in the footer."
-              >
+              <Field label="Site name" hint="Shown next to the logo and in the footer.">
                 <TextInput
                   value={brand.name}
                   maxLength={60}
                   onChange={(v) => patch("brand", { name: v })}
                 />
               </Field>
-              <Field
-                label="Tagline"
-                hint='Small text under the name, e.g. "Agrovet". Can be empty.'
-              >
+              <Field label="Tagline" hint='Small text under the name, e.g. "Agrovet". Can be empty.'>
                 <TextInput
                   value={brand.tagline}
                   maxLength={40}
@@ -536,9 +487,7 @@ export default function WebsiteSettingsPage() {
 
               {/* live preview */}
               <div>
-                <p className="mb-1.5 text-sm font-medium text-gray-800">
-                  Preview
-                </p>
+                <p className="mb-1.5 text-sm font-medium text-gray-800">Preview</p>
                 <div
                   className="flex items-center gap-4 rounded-lg px-4 py-3"
                   style={{ background: settings.colors.dark }}
@@ -547,24 +496,12 @@ export default function WebsiteSettingsPage() {
                     <>
                       <div className="text-center">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={desktopLogo}
-                          alt=""
-                          style={{ height: logo.desktopHeight }}
-                          className="w-auto"
-                        />
-                        <p className="mt-1 text-[10px] text-white/60">
-                          Desktop
-                        </p>
+                        <img src={desktopLogo} alt="" style={{ height: logo.desktopHeight }} className="w-auto" />
+                        <p className="mt-1 text-[10px] text-white/60">Desktop</p>
                       </div>
                       <div className="text-center">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={mobileLogo}
-                          alt=""
-                          style={{ height: logo.mobileHeight }}
-                          className="w-auto"
-                        />
+                        <img src={mobileLogo} alt="" style={{ height: logo.mobileHeight }} className="w-auto" />
                         <p className="mt-1 text-[10px] text-white/60">Mobile</p>
                       </div>
                     </>
@@ -575,9 +512,7 @@ export default function WebsiteSettingsPage() {
                   )}
                   {(logo.showName || !(desktopLogo || mobileLogo)) && (
                     <div style={{ fontFamily: "var(--font-heading), serif" }}>
-                      <div className="text-lg font-semibold text-white">
-                        {brand.name}
-                      </div>
+                      <div className="text-lg font-semibold text-white">{brand.name}</div>
                       {brand.tagline && (
                         <div className="text-[10px] uppercase tracking-widest text-white/60">
                           {brand.tagline}
@@ -596,9 +531,7 @@ export default function WebsiteSettingsPage() {
                 kind="favicon"
                 accept="image/png,image/x-icon,image/vnd.microsoft.icon,image/svg+xml,image/jpeg,image/webp"
                 value={settings.faviconUrl}
-                onChange={(url) =>
-                  setSettings((s) => ({ ...s, faviconUrl: url }))
-                }
+                onChange={(url) => setSettings((s) => ({ ...s, faviconUrl: url }))}
                 previewClass="h-10"
               />
               <p className="text-xs text-gray-500">
@@ -677,9 +610,7 @@ export default function WebsiteSettingsPage() {
                   <select
                     className={inputCls}
                     value={settings.fonts.heading}
-                    onChange={(e) =>
-                      patch("fonts", { heading: e.target.value as FontKey })
-                    }
+                    onChange={(e) => patch("fonts", { heading: e.target.value as FontKey })}
                   >
                     {FONT_KEYS.map((f) => (
                       <option key={f} value={f}>
@@ -692,9 +623,7 @@ export default function WebsiteSettingsPage() {
                   <select
                     className={inputCls}
                     value={settings.fonts.body}
-                    onChange={(e) =>
-                      patch("fonts", { body: e.target.value as FontKey })
-                    }
+                    onChange={(e) => patch("fonts", { body: e.target.value as FontKey })}
                   >
                     {FONT_KEYS.map((f) => (
                       <option key={f} value={f}>
@@ -748,18 +677,15 @@ export default function WebsiteSettingsPage() {
               <p className="text-xs text-gray-500">
                 A slim message bar at the top of the homepage, just under the
                 menu. Good for offers, delivery notices or holiday opening
-                hours. Customers can close it, and it comes back when you change
-                the message.
+                hours. Customers can close it, and it comes back when you
+                change the message.
               </p>
               <Toggle
                 checked={settings.home.announcement.enabled}
                 onChange={(v) => patchAnnouncement({ enabled: v })}
                 label="Show the announcement bar"
               />
-              <Field
-                label="Message"
-                hint="Keep it short, one line if possible (max 200 characters)."
-              >
+              <Field label="Message" hint="Keep it short, one line if possible (max 200 characters).">
                 <TextArea
                   value={settings.home.announcement.message}
                   rows={2}
@@ -791,11 +717,10 @@ export default function WebsiteSettingsPage() {
                       key={t}
                       type="button"
                       onClick={() => patchAnnouncement({ tone: t })}
-                      className={`rounded-full px-4 py-1.5 text-xs font-semibold ${TONE_PREVIEW[t]} ${
-                        settings.home.announcement.tone === t
+                      className={`rounded-full px-4 py-1.5 text-xs font-semibold ${TONE_PREVIEW[t]} ${settings.home.announcement.tone === t
                           ? "ring-2 ring-offset-2 ring-gray-800"
                           : "opacity-70 hover:opacity-100"
-                      }`}
+                        }`}
                     >
                       {TONE_LABELS[t]}
                     </button>
@@ -803,30 +728,20 @@ export default function WebsiteSettingsPage() {
                 </div>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field
-                  label="Show from (optional)"
-                  hint="Leave empty to show straight away."
-                >
+                <Field label="Show from (optional)" hint="Leave empty to show straight away.">
                   <input
                     type="date"
                     className={inputCls}
                     value={settings.home.announcement.startsOn}
-                    onChange={(e) =>
-                      patchAnnouncement({ startsOn: e.target.value })
-                    }
+                    onChange={(e) => patchAnnouncement({ startsOn: e.target.value })}
                   />
                 </Field>
-                <Field
-                  label="Hide after (optional)"
-                  hint="The last day it shows. Leave empty to keep it up."
-                >
+                <Field label="Hide after (optional)" hint="The last day it shows. Leave empty to keep it up.">
                   <input
                     type="date"
                     className={inputCls}
                     value={settings.home.announcement.endsOn}
-                    onChange={(e) =>
-                      patchAnnouncement({ endsOn: e.target.value })
-                    }
+                    onChange={(e) => patchAnnouncement({ endsOn: e.target.value })}
                   />
                 </Field>
               </div>
@@ -858,22 +773,16 @@ export default function WebsiteSettingsPage() {
               <p className="text-xs text-gray-500">
                 Adds a green WhatsApp button beside the main button on the
                 homepage banners (and the weather message when no banner is
-                showing). Customers tap it to chat with the shop straight away,
-                with your message already typed. It uses the WhatsApp number set
-                under Footer &amp; Social.
+                showing). Customers tap it to chat with the shop straight
+                away, with your message already typed. It uses the WhatsApp
+                number set under Footer &amp; Social.
               </p>
               <Toggle
                 checked={settings.home.whatsappEnquiry.enabled}
                 onChange={(v) =>
                   setSettings((s) => ({
                     ...s,
-                    home: {
-                      ...s.home,
-                      whatsappEnquiry: {
-                        ...s.home.whatsappEnquiry,
-                        enabled: v,
-                      },
-                    },
+                    home: { ...s.home, whatsappEnquiry: { ...s.home.whatsappEnquiry, enabled: v } },
                   }))
                 }
                 label="Show the WhatsApp enquiry button"
@@ -885,21 +794,12 @@ export default function WebsiteSettingsPage() {
                   onChange={(v) =>
                     setSettings((s) => ({
                       ...s,
-                      home: {
-                        ...s.home,
-                        whatsappEnquiry: {
-                          ...s.home.whatsappEnquiry,
-                          label: v,
-                        },
-                      },
+                      home: { ...s.home, whatsappEnquiry: { ...s.home.whatsappEnquiry, label: v } },
                     }))
                   }
                 />
               </Field>
-              <Field
-                label="Pre-filled message"
-                hint="What the customer sees typed in WhatsApp. They can change it before sending."
-              >
+              <Field label="Pre-filled message" hint="What the customer sees typed in WhatsApp. They can change it before sending.">
                 <TextArea
                   value={settings.home.whatsappEnquiry.message}
                   rows={2}
@@ -907,47 +807,30 @@ export default function WebsiteSettingsPage() {
                   onChange={(v) =>
                     setSettings((s) => ({
                       ...s,
-                      home: {
-                        ...s.home,
-                        whatsappEnquiry: {
-                          ...s.home.whatsappEnquiry,
-                          message: v,
-                        },
-                      },
+                      home: { ...s.home, whatsappEnquiry: { ...s.home.whatsappEnquiry, message: v } },
                     }))
                   }
                 />
               </Field>
-              {whatsappHref(
-                settings.footer.whatsapp,
-                settings.home.whatsappEnquiry.message,
-              ) ? (
+              {whatsappHref(settings.footer.whatsapp, settings.home.whatsappEnquiry.message) ? (
                 <a
-                  href={whatsappHref(
-                    settings.footer.whatsapp,
-                    settings.home.whatsappEnquiry.message,
-                  )}
+                  href={whatsappHref(settings.footer.whatsapp, settings.home.whatsappEnquiry.message)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex w-fit items-center gap-2.5 rounded-full bg-[#1ebe5d] px-5 py-2.5 text-sm font-semibold text-white shadow ring-1 ring-black/5 transition-colors hover:bg-[#17a34f]"
                 >
                   <WhatsAppIcon size={18} />
                   {settings.home.whatsappEnquiry.label || "WhatsApp Enquiry"}
-                  <span className="text-xs font-normal opacity-80">
-                    (test it)
-                  </span>
+                  <span className="text-xs font-normal opacity-80">(test it)</span>
                 </a>
               ) : (
                 <p className="text-xs text-red-600">
-                  No valid WhatsApp number yet. Add one under Footer &amp;
-                  Social, or the button won&apos;t show.
+                  No valid WhatsApp number yet. Add one under Footer &amp; Social, or the button won&apos;t show.
                 </p>
               )}
             </Card>
 
-            <Card
-              title={`Highlights strip (${settings.home.highlights.length}/${MAX_HIGHLIGHTS})`}
-            >
+            <Card title={`Highlights strip (${settings.home.highlights.length}/${MAX_HIGHLIGHTS})`}>
               <p className="text-xs text-gray-500">
                 The row of short selling points under the top banner, such as
                 “Free delivery above KES 2,000”. Items with empty text are
@@ -961,19 +844,14 @@ export default function WebsiteSettingsPage() {
               />
 
               {settings.home.highlights.map((h, i) => (
-                <div
-                  key={h.id}
-                  className="rounded-xl border border-gray-200 p-3"
-                >
+                <div key={h.id} className="rounded-xl border border-gray-200 p-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <input
                       className={`${inputCls} w-16 text-center text-lg`}
                       value={h.icon}
                       maxLength={8}
                       aria-label="Icon (emoji)"
-                      onChange={(e) =>
-                        patchHighlight(i, { icon: e.target.value })
-                      }
+                      onChange={(e) => patchHighlight(i, { icon: e.target.value })}
                     />
                     <input
                       className={`${inputCls} min-w-[12rem] flex-1`}
@@ -981,9 +859,7 @@ export default function WebsiteSettingsPage() {
                       maxLength={60}
                       placeholder="e.g. Free delivery above KES 2,000"
                       aria-label="Text"
-                      onChange={(e) =>
-                        patchHighlight(i, { text: e.target.value })
-                      }
+                      onChange={(e) => patchHighlight(i, { text: e.target.value })}
                     />
                     <button
                       type="button"
@@ -1036,32 +912,26 @@ export default function WebsiteSettingsPage() {
                 + Add highlight
               </button>
 
-              {settings.home.highlightsEnabled &&
-                settings.home.highlights.some((h) => h.text.trim()) && (
-                  <div className="flex flex-wrap justify-center gap-6 rounded-lg border border-gray-200 bg-[#fdf8f0] px-4 py-3">
-                    {settings.home.highlights
-                      .filter((h) => h.text.trim())
-                      .map((h) => (
-                        <div
-                          key={h.id}
-                          className="flex items-center gap-2 text-sm font-medium text-gray-500"
-                        >
-                          <span>{h.icon}</span>
-                          <span>{h.text}</span>
-                        </div>
-                      ))}
-                  </div>
-                )}
+              {settings.home.highlightsEnabled && settings.home.highlights.some((h) => h.text.trim()) && (
+                <div className="flex flex-wrap justify-center gap-6 rounded-lg border border-gray-200 bg-[#fdf8f0] px-4 py-3">
+                  {settings.home.highlights
+                    .filter((h) => h.text.trim())
+                    .map((h) => (
+                      <div key={h.id} className="flex items-center gap-2 text-sm font-medium text-gray-500">
+                        <span>{h.icon}</span>
+                        <span>{h.text}</span>
+                      </div>
+                    ))}
+                </div>
+              )}
             </Card>
 
-            <Card
-              title={`Homepage banners (${settings.home.banners.length}/${MAX_BANNERS})`}
-            >
+            <Card title={`Homepage banners (${settings.home.banners.length}/${MAX_BANNERS})`}>
               <p className="text-xs text-gray-500">
                 While at least one active banner has an image, the banners
                 replace the weather message at the top of the homepage. Switch
-                them all off (or delete them) to bring the weather message back.
-                With more than one banner, they slide automatically.
+                them all off (or delete them) to bring the weather message
+                back. With more than one banner, they slide automatically.
               </p>
 
               {settings.home.banners.length === 0 && (
@@ -1071,14 +941,9 @@ export default function WebsiteSettingsPage() {
               )}
 
               {settings.home.banners.map((b, i) => (
-                <div
-                  key={b.id}
-                  className="space-y-4 rounded-xl border border-gray-200 p-4"
-                >
+                <div key={b.id} className="space-y-4 rounded-xl border border-gray-200 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-gray-900">
-                      Banner {i + 1}
-                    </p>
+                    <p className="text-sm font-semibold text-gray-900">Banner {i + 1}</p>
                     <div className="flex items-center gap-2">
                       <Toggle
                         checked={b.active}
@@ -1133,37 +998,17 @@ export default function WebsiteSettingsPage() {
                   />
 
                   <Field label="Heading">
-                    <TextInput
-                      value={b.heading}
-                      maxLength={120}
-                      onChange={(v) => patchBanner(i, { heading: v })}
-                    />
+                    <TextInput value={b.heading} maxLength={120} onChange={(v) => patchBanner(i, { heading: v })} />
                   </Field>
                   <Field label="Sub-heading">
-                    <TextArea
-                      value={b.subheading}
-                      rows={2}
-                      maxLength={240}
-                      onChange={(v) => patchBanner(i, { subheading: v })}
-                    />
+                    <TextArea value={b.subheading} rows={2} maxLength={240} onChange={(v) => patchBanner(i, { subheading: v })} />
                   </Field>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <Field
-                      label="Button text"
-                      hint="Leave empty for no button."
-                    >
-                      <TextInput
-                        value={b.buttonText}
-                        maxLength={40}
-                        onChange={(v) => patchBanner(i, { buttonText: v })}
-                      />
+                    <Field label="Button text" hint="Leave empty for no button.">
+                      <TextInput value={b.buttonText} maxLength={40} onChange={(v) => patchBanner(i, { buttonText: v })} />
                     </Field>
                     <Field label="Button link" hint="e.g. /shop or https://…">
-                      <TextInput
-                        value={b.buttonLink}
-                        placeholder="/shop"
-                        onChange={(v) => patchBanner(i, { buttonLink: v })}
-                      />
+                      <TextInput value={b.buttonLink} placeholder="/shop" onChange={(v) => patchBanner(i, { buttonLink: v })} />
                     </Field>
                   </div>
                 </div>
@@ -1181,66 +1026,103 @@ export default function WebsiteSettingsPage() {
           </>
         )}
 
+        {/* ---------------- Product page ---------------- */}
+        {tab === "product" && (
+          <Card title="Product page buttons">
+            <p className="text-xs text-gray-500">
+              The buying section on every product page: a quantity picker, a
+              WhatsApp button to ask for the delivery cost, the Add to cart
+              button, and a bulk pricing link. The WhatsApp message already
+              contains the product, the quantity and the total. It uses the
+              WhatsApp number set under Footer &amp; Social.
+            </p>
+
+            <Toggle
+              checked={settings.productPage.showWhatsapp}
+              onChange={(v) => patch("productPage", { showWhatsapp: v })}
+              label="Show the WhatsApp delivery button"
+            />
+            <Field label="WhatsApp button text">
+              <TextInput
+                value={settings.productPage.whatsappLabel}
+                maxLength={40}
+                onChange={(v) => patch("productPage", { whatsappLabel: v })}
+              />
+            </Field>
+            <Field label="Note above the buttons" hint="Leave empty to hide it.">
+              <TextInput
+                value={settings.productPage.deliveryNote}
+                maxLength={120}
+                onChange={(v) => patch("productPage", { deliveryNote: v })}
+              />
+            </Field>
+
+            <Toggle
+              checked={settings.productPage.showBulk}
+              onChange={(v) => patch("productPage", { showBulk: v })}
+              label="Show the bulk pricing link"
+            />
+            <Field label="Bulk pricing link text">
+              <TextInput
+                value={settings.productPage.bulkLabel}
+                maxLength={40}
+                onChange={(v) => patch("productPage", { bulkLabel: v })}
+              />
+            </Field>
+
+            <div className="space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Preview</p>
+              {settings.productPage.deliveryNote && (
+                <p className="text-sm text-gray-600">{settings.productPage.deliveryNote}</p>
+              )}
+              {settings.productPage.showWhatsapp && (
+                <div className="flex h-12 items-center justify-center gap-2.5 rounded-xl bg-[#128c4a] text-sm font-semibold text-white">
+                  <WhatsAppIcon size={20} />
+                  {settings.productPage.whatsappLabel}
+                </div>
+              )}
+              <div className="flex h-12 items-center justify-center rounded-xl border-2 border-green-700 bg-white text-sm font-semibold text-green-700">
+                🛒 Add to cart
+              </div>
+              {settings.productPage.showBulk && (
+                <p className="text-center text-sm font-semibold text-green-700 underline underline-offset-4">
+                  {settings.productPage.bulkLabel} →
+                </p>
+              )}
+            </div>
+
+            <p className="text-xs text-gray-500">
+              Tip: to show a pack size next to the price (for example “per 2 kg
+              pack”), add a specification named <strong>packSize</strong> with the
+              value <strong>2 kg pack</strong> to the product.
+            </p>
+          </Card>
+        )}
+
         {/* ---------------- About ---------------- */}
         {tab === "about" && (
           <Card title="About Us page">
             <Field label="Small heading above the title">
-              <TextInput
-                value={settings.about.eyebrow}
-                maxLength={60}
-                onChange={(v) => patch("about", { eyebrow: v })}
-              />
+              <TextInput value={settings.about.eyebrow} maxLength={60} onChange={(v) => patch("about", { eyebrow: v })} />
             </Field>
             <Field label="Page title" hint="Press Enter for a line break.">
-              <TextArea
-                value={settings.about.title}
-                rows={2}
-                maxLength={120}
-                onChange={(v) => patch("about", { title: v })}
-              />
+              <TextArea value={settings.about.title} rows={2} maxLength={120} onChange={(v) => patch("about", { title: v })} />
             </Field>
             <Field label="Introduction">
-              <TextArea
-                value={settings.about.intro}
-                rows={3}
-                maxLength={400}
-                onChange={(v) => patch("about", { intro: v })}
-              />
+              <TextArea value={settings.about.intro} rows={3} maxLength={400} onChange={(v) => patch("about", { intro: v })} />
             </Field>
             <Field label="Mission statement" hint="Shown as a large quote.">
-              <TextArea
-                value={settings.about.mission}
-                rows={3}
-                maxLength={400}
-                onChange={(v) => patch("about", { mission: v })}
-              />
+              <TextArea value={settings.about.mission} rows={3} maxLength={400} onChange={(v) => patch("about", { mission: v })} />
             </Field>
 
             <div className="border-t border-gray-100 pt-4">
-              <p className="mb-3 text-sm font-semibold text-gray-900">
-                Our story (optional section)
-              </p>
+              <p className="mb-3 text-sm font-semibold text-gray-900">Our story (optional section)</p>
               <div className="space-y-4">
-                <Field
-                  label="Section title"
-                  hint="Leave title and story empty to hide this section."
-                >
-                  <TextInput
-                    value={settings.about.storyTitle}
-                    maxLength={80}
-                    onChange={(v) => patch("about", { storyTitle: v })}
-                  />
+                <Field label="Section title" hint="Leave title and story empty to hide this section.">
+                  <TextInput value={settings.about.storyTitle} maxLength={80} onChange={(v) => patch("about", { storyTitle: v })} />
                 </Field>
-                <Field
-                  label="Story"
-                  hint="Leave a blank line between paragraphs."
-                >
-                  <TextArea
-                    value={settings.about.story}
-                    rows={10}
-                    maxLength={6000}
-                    onChange={(v) => patch("about", { story: v })}
-                  />
+                <Field label="Story" hint="Leave a blank line between paragraphs.">
+                  <TextArea value={settings.about.story} rows={10} maxLength={6000} onChange={(v) => patch("about", { story: v })} />
                 </Field>
                 <ImageField
                   label="Story image (optional)"
@@ -1255,8 +1137,8 @@ export default function WebsiteSettingsPage() {
             </div>
 
             <p className="text-xs text-gray-500">
-              The “What we offer”, “Our approach” and “Get in touch” sections of
-              the About page stay as they are.
+              The “What we offer”, “Our approach” and “Get in touch” sections
+              of the About page stay as they are.
             </p>
           </Card>
         )}
@@ -1266,52 +1148,24 @@ export default function WebsiteSettingsPage() {
           <>
             <Card title="Footer & contact details">
               <Field label="Short description">
-                <TextArea
-                  value={settings.footer.description}
-                  rows={3}
-                  maxLength={300}
-                  onChange={(v) => patch("footer", { description: v })}
-                />
+                <TextArea value={settings.footer.description} rows={3} maxLength={300} onChange={(v) => patch("footer", { description: v })} />
               </Field>
               <Field label="Shop address" hint="Shown in the footer.">
-                <TextInput
-                  value={settings.footer.address}
-                  maxLength={160}
-                  onChange={(v) => patch("footer", { address: v })}
-                />
+                <TextInput value={settings.footer.address} maxLength={160} onChange={(v) => patch("footer", { address: v })} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Phone number">
-                  <TextInput
-                    value={settings.footer.phone}
-                    maxLength={30}
-                    onChange={(v) => patch("footer", { phone: v })}
-                  />
+                  <TextInput value={settings.footer.phone} maxLength={30} onChange={(v) => patch("footer", { phone: v })} />
                 </Field>
-                <Field
-                  label="WhatsApp number"
-                  hint="Digits only, with country code, e.g. 254746403931."
-                >
-                  <TextInput
-                    value={settings.footer.whatsapp}
-                    maxLength={20}
-                    onChange={(v) => patch("footer", { whatsapp: v })}
-                  />
+                <Field label="WhatsApp number" hint="Digits only, with country code, e.g. 254746403931.">
+                  <TextInput value={settings.footer.whatsapp} maxLength={20} onChange={(v) => patch("footer", { whatsapp: v })} />
                 </Field>
               </div>
               <Field label="Email (optional)">
-                <TextInput
-                  value={settings.footer.email}
-                  maxLength={120}
-                  onChange={(v) => patch("footer", { email: v })}
-                />
+                <TextInput value={settings.footer.email} maxLength={120} onChange={(v) => patch("footer", { email: v })} />
               </Field>
               <Field label="Bottom line text">
-                <TextInput
-                  value={settings.footer.tagline}
-                  maxLength={120}
-                  onChange={(v) => patch("footer", { tagline: v })}
-                />
+                <TextInput value={settings.footer.tagline} maxLength={120} onChange={(v) => patch("footer", { tagline: v })} />
               </Field>
             </Card>
 
@@ -1325,9 +1179,7 @@ export default function WebsiteSettingsPage() {
                     value={settings.footer.socials[k]}
                     placeholder="https://"
                     onChange={(v) =>
-                      patch("footer", {
-                        socials: { ...settings.footer.socials, [k]: v },
-                      })
+                      patch("footer", { socials: { ...settings.footer.socials, [k]: v } })
                     }
                   />
                 </Field>

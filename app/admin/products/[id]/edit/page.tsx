@@ -23,6 +23,7 @@ interface ProductForm {
   maturity: string;
   seedType: string;
   farmingMethod: string;
+  packSize: string;
   price: string;
   stock: string;
   emoji: string;
@@ -42,6 +43,7 @@ const EMPTY: ProductForm = {
   maturity: "",
   seedType: "",
   farmingMethod: "",
+  packSize: "",
   price: "",
   stock: "0",
   emoji: "📦",
@@ -93,6 +95,7 @@ export default function EditProductPage() {
           maturity: specs.maturity || "",
           seedType: specs.seedType || "",
           farmingMethod: specs.farmingMethod || "",
+          packSize: specs.packSize || "",
           price: String(p.price ?? ""),
           stock: String(p.stock ?? 0),
           emoji: p.emoji || "📦",
@@ -142,6 +145,7 @@ export default function EditProductPage() {
         maturity: form.maturity,
         seedType: form.seedType,
         farmingMethod: form.farmingMethod,
+        packSize: form.packSize,
       };
 
       const res = await fetch(`/api/admin/products/${id}`, {
@@ -303,11 +307,10 @@ export default function EditProductPage() {
                 Edit Product
               </h1>
               <span
-                className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${
-                  form.isActive
+                className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${form.isActive
                     ? "bg-[var(--green-100)] text-[var(--green-700)]"
                     : "bg-gray-100 text-gray-600"
-                }`}
+                  }`}
               >
                 {form.isActive ? "Active" : "Archived"}
               </span>
@@ -457,6 +460,7 @@ export default function EditProductPage() {
                     ["maturity", "Maturity"],
                     ["seedType", "Seed Type"],
                     ["farmingMethod", "Farming Method"],
+                    ["packSize", "Pack Size (e.g. 2 kg pack)"],
                   ] as const
                 ).map(([key, label]) => (
                   <div key={key}>
@@ -563,14 +567,12 @@ export default function EditProductPage() {
                     aria-label="Toggle featured product"
                     disabled={!form.isActive}
                     onClick={() => set("featured", !form.featured)}
-                    className={`relative h-7 w-14 shrink-0 rounded-full transition-colors duration-200 disabled:opacity-40 ${
-                      form.featured ? "bg-[var(--green-600)]" : "bg-gray-300"
-                    }`}
+                    className={`relative h-7 w-14 shrink-0 rounded-full transition-colors duration-200 disabled:opacity-40 ${form.featured ? "bg-[var(--green-600)]" : "bg-gray-300"
+                      }`}
                   >
                     <span
-                      className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-md transition-transform duration-200 ${
-                        form.featured ? "translate-x-7" : "translate-x-0"
-                      }`}
+                      className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-md transition-transform duration-200 ${form.featured ? "translate-x-7" : "translate-x-0"
+                        }`}
                     />
                   </button>
                 </div>
@@ -620,7 +622,7 @@ export default function EditProductPage() {
                 {deleting ? "Deleting..." : "Delete Product"}
               </button>
             </div>
-          
+
           </div>
 
           {/* RIGHT — sticky preview + actions (desktop) */}

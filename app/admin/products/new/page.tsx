@@ -19,6 +19,7 @@ interface ProductForm {
   maturity: string;
   seedType: string;
   farmingMethod: string;
+  packSize: string;
   price: string;
   stock: string;
   emoji: string;
@@ -37,6 +38,7 @@ const INITIAL_FORM: ProductForm = {
   maturity: "",
   seedType: "",
   farmingMethod: "",
+  packSize: "",
   price: "",
   stock: "0",
   emoji: "📦",
@@ -96,6 +98,7 @@ export default function NewProductPage() {
             maturity: form.maturity,
             seedType: form.seedType,
             farmingMethod: form.farmingMethod,
+            packSize: form.packSize,
           },
           images: form.images,
         }),
@@ -276,6 +279,7 @@ export default function NewProductPage() {
                     ["maturity", "Maturity", "e.g. 75 Days"],
                     ["seedType", "Seed Type", "e.g. Hybrid F1"],
                     ["farmingMethod", "Farming Method", "e.g. Greenhouse"],
+                    ["packSize", "Pack Size", "e.g. 2 kg pack"],
                   ] as const
                 ).map(([key, label, placeholder]) => (
                   <div key={key}>

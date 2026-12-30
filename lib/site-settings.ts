@@ -89,6 +89,14 @@ export interface Announcement {
   endsOn: string; // "YYYY-MM-DD" or "" (never expires)
 }
 
+export interface ProductPageSettings {
+  showWhatsapp: boolean;
+  whatsappLabel: string;
+  deliveryNote: string;
+  showBulk: boolean;
+  bulkLabel: string;
+}
+
 export interface SiteSettings {
   brand: { name: string; tagline: string };
   logo: {
@@ -99,6 +107,7 @@ export interface SiteSettings {
     showName: boolean;
   };
   faviconUrl: string;
+  productPage: ProductPageSettings;
   colors: { brand: string; dark: string; accent: string; background: string };
   fonts: { heading: FontKey; body: FontKey };
   home: {
@@ -150,6 +159,13 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     showName: false,
   },
   faviconUrl: "",
+  productPage: {
+    showWhatsapp: true,
+    whatsappLabel: "Get delivery cost on WhatsApp",
+    deliveryNote: "Delivery cost depends on your town.",
+    showBulk: true,
+    bulkLabel: "Request bulk pricing",
+  },
   colors: {
     brand: "#2a7a2a",
     dark: "#163e16",
@@ -381,6 +397,7 @@ export function sanitizeSettings(input: unknown): SiteSettings {
   const colors = obj(root.colors);
   const fonts = obj(root.fonts);
   const home = obj(root.home);
+  const productPage = obj(root.productPage);
   const about = obj(root.about);
   const footer = obj(root.footer);
   const socials = obj(footer.socials);
@@ -411,6 +428,25 @@ export function sanitizeSettings(input: unknown): SiteSettings {
       showName: bool(logo.showName, d.logo.showName),
     },
     faviconUrl: httpsUrl(root.faviconUrl),
+    productPage: {
+      showWhatsapp: bool(productPage.showWhatsapp, d.productPage.showWhatsapp),
+      whatsappLabel: requiredStr(
+        productPage.whatsappLabel,
+        40,
+        d.productPage.whatsappLabel,
+      ),
+      deliveryNote: str(
+        productPage.deliveryNote,
+        120,
+        d.productPage.deliveryNote,
+      ),
+      showBulk: bool(productPage.showBulk, d.productPage.showBulk),
+      bulkLabel: requiredStr(
+        productPage.bulkLabel,
+        40,
+        d.productPage.bulkLabel,
+      ),
+    },
     colors: {
       brand: hex(colors.brand, d.colors.brand),
       dark: hex(colors.dark, d.colors.dark),

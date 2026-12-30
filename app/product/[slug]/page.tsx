@@ -22,7 +22,8 @@ import {
 } from "@/lib/seo";
 
 import BackBtn from "@/components/ui/BackBtn";
-import AddToCartBtn from "@/components/ui/AddToCartBtn";
+import ProductBuyBox from "@/components/product/ProductBuyBox";
+import { getSiteSettings } from "@/lib/site-settings-server";
 import ProductReviews from "@/components/reviews/product-reviews";
 import ProductImageGallery from "@/components/product/ProductImageGallery";
 
@@ -66,8 +67,11 @@ export default async function ProductDetailsPage({
 
   if (!product) notFound();
 
+  const settings = await getSiteSettings();
+
   const specifications =
     (product.specifications as Record<string, string>) || {};
+  const packSize = (specifications.packSize || "").trim();
 
   const images =
     Array.isArray(product.images) && product.images.length > 0
@@ -156,13 +160,15 @@ export default async function ProductDetailsPage({
           </div>
 
           {/* Price */}
-          <div className="mt-8 flex items-end gap-4">
+          <div className="mt-8 flex flex-wrap items-end gap-x-4 gap-y-1">
             <h2 className="text-5xl font-bold tracking-tight text-[var(--green-700)]">
               KSh {product.price.toLocaleString()}
             </h2>
-            <span className="mb-1 text-lg text-black/30 line-through">
-              KSh {(product.price * 1.2).toLocaleString()}
-            </span>
+            {packSize && (
+              <span className="mb-1.5 text-base text-black/50">
+                per {packSize}
+              </span>
+            )}
           </div>
 
           {/* Description */}
@@ -222,8 +228,13 @@ export default async function ProductDetailsPage({
           </div>
 
           {/* CTA */}
-          <div className="my-10">
-            <AddToCartBtn product={product} quantity={1} />
+          <div className="mb-10">
+            <ProductBuyBox
+              product={product}
+              shopName={settings.brand.name}
+              whatsappNumber={settings.footer.whatsapp}
+              settings={settings.productPage}
+            />
           </div>
 
           {/* Trust Indicators */}
