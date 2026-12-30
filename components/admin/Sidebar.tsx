@@ -63,9 +63,7 @@ const groups: NavGroup[] = [
   },
   {
     label: "Website",
-    items: [
-      { name: "Website Settings", href: "/admin/settings", icon: Settings },
-    ],
+    items: [{ name: "Site Settings", href: "/admin/settings", icon: Settings }],
   },
 ];
 

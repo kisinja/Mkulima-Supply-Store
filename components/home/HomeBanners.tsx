@@ -3,10 +3,17 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import type { Banner } from "@/lib/site-settings";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const INTERVAL_MS = 6000;
 
-export default function HomeBanners({ banners }: { banners: Banner[] }) {
+export default function HomeBanners({
+  banners,
+  whatsapp,
+}: {
+  banners: Banner[];
+  whatsapp?: { href: string; label: string } | null;
+}) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = banners.length;
@@ -40,8 +47,8 @@ export default function HomeBanners({ banners }: { banners: Banner[] }) {
       <div className="relative h-[420px] sm:h-[480px] lg:h-[560px]">
         {banners.map((b, i) => {
           const active = i === index;
-          const hasText =
-            b.heading || b.subheading || (b.buttonText && b.buttonLink);
+          const hasButton = Boolean(b.buttonText && b.buttonLink);
+          const hasText = b.heading || b.subheading || hasButton || whatsapp;
           return (
             <div
               key={b.id}
@@ -86,14 +93,30 @@ export default function HomeBanners({ banners }: { banners: Banner[] }) {
                         {b.subheading}
                       </p>
                     )}
-                    {b.buttonText && b.buttonLink && (
-                      <Link
-                        href={b.buttonLink}
-                        tabIndex={active ? 0 : -1}
-                        className="mt-6 inline-flex rounded-full bg-green-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-green-500"
-                      >
-                        {b.buttonText}
-                      </Link>
+                    {(hasButton || whatsapp) && (
+                      <div className="mt-6 flex flex-wrap items-center gap-3">
+                        {hasButton && (
+                          <Link
+                            href={b.buttonLink}
+                            tabIndex={active ? 0 : -1}
+                            className="inline-flex rounded-full bg-green-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-green-500"
+                          >
+                            {b.buttonText}
+                          </Link>
+                        )}
+                        {whatsapp && (
+                          <a
+                            href={whatsapp.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            tabIndex={active ? 0 : -1}
+                            className="inline-flex items-center gap-2.5 rounded-full bg-[#1ebe5d] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-black/25 ring-1 ring-white/25 transition-all hover:-translate-y-0.5 hover:bg-[#17a34f] hover:shadow-xl"
+                          >
+                            <WhatsAppIcon size={20} />
+                            {whatsapp.label}
+                          </a>
+                        )}
+                      </div>
                     )}
                   </div>
                 </>

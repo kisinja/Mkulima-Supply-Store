@@ -9,6 +9,8 @@ import { getHeroByWeather } from "@/lib/hero-intelligence";
 import HomeBlogSection from "@/components/blog/HomeBlogSection";
 import HomeBanners from "@/components/home/HomeBanners";
 import { getSiteSettings } from "@/lib/site-settings-server";
+import { whatsappHref } from "@/lib/site-settings";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.mkulimasupply.store";
@@ -53,6 +55,14 @@ export default async function HomePage() {
   const settings = await getSiteSettings();
   const banners = settings.home.banners.filter((b) => b.active && b.imageUrl);
 
+  const enquiry = settings.home.whatsappEnquiry;
+  const enquiryHref = enquiry.enabled
+    ? whatsappHref(settings.footer.whatsapp, enquiry.message)
+    : "";
+  const whatsapp = enquiryHref
+    ? { href: enquiryHref, label: enquiry.label }
+    : null;
+
   const weather = await getWeather();
   const hero = getHeroByWeather(weather);
 
@@ -68,7 +78,7 @@ export default async function HomePage() {
 
       {/* Hero */}
       {banners.length > 0 ? (
-        <HomeBanners banners={banners} />
+        <HomeBanners banners={banners} whatsapp={whatsapp} />
       ) : (
         (() => {
           const bg =
@@ -120,14 +130,17 @@ export default async function HomePage() {
                     Explore Solutions →
                   </Link>
 
-                  <a
-                    href="https://wa.me/254746403931"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-xl border border-white/30 px-8 py-3.5 font-semibold text-white transition-all hover:bg-white/10"
-                  >
-                    Ask an Expert
-                  </a>
+                  {whatsapp && (
+                    <a
+                      href={whatsapp.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2.5 rounded-xl bg-[#1ebe5d] px-8 py-3.5 font-semibold text-white shadow-xl ring-1 ring-white/25 transition-all hover:-translate-y-1 hover:bg-[#17a34f]"
+                    >
+                      <WhatsAppIcon size={22} />
+                      {whatsapp.label}
+                    </a>
+                  )}
                 </div>
 
                 {/* Weather Info */}

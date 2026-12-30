@@ -68,6 +68,12 @@ export interface Highlight {
   text: string;
 }
 
+export interface WhatsAppEnquiry {
+  enabled: boolean;
+  label: string;
+  message: string; // pre-filled text the customer sees in WhatsApp
+}
+
 export interface SiteSettings {
   brand: { name: string; tagline: string };
   logo: {
@@ -82,6 +88,7 @@ export interface SiteSettings {
   fonts: { heading: FontKey; body: FontKey };
   home: {
     banners: Banner[];
+    whatsappEnquiry: WhatsAppEnquiry;
     highlightsEnabled: boolean;
     highlights: Highlight[];
     categoriesHeading: string;
@@ -136,6 +143,11 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   fonts: { heading: "Playfair Display", body: "DM Sans" },
   home: {
     banners: [],
+    whatsappEnquiry: {
+      enabled: true,
+      label: "WhatsApp Enquiry",
+      message: "Hello! I would like to make an enquiry about your products.",
+    },
     highlightsEnabled: true,
     highlights: [
       { id: "h1", icon: "🚚", text: "Free delivery above KES 2,000" },
@@ -271,6 +283,14 @@ function cleanBanners(v: unknown): Banner[] {
   return out;
 }
 
+/** wa.me link for the shop's WhatsApp number, or "" if there is no valid number. */
+export function whatsappHref(number: string, message: string): string {
+  const n = number.replace(/\D/g, "");
+  if (n.length < 8) return "";
+  const text = message.trim();
+  return `https://wa.me/${n}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+}
+
 function cleanHighlights(v: unknown, fallback: Highlight[]): Highlight[] {
   if (!Array.isArray(v)) return fallback.map((h) => ({ ...h }));
   const out: Highlight[] = [];
@@ -345,6 +365,11 @@ export function sanitizeSettings(input: unknown): SiteSettings {
     },
     home: {
       banners: cleanBanners(home.banners),
+      whatsappEnquiry: {
+        enabled: bool(obj(home.whatsappEnquiry).enabled, d.home.whatsappEnquiry.enabled),
+        label: requiredStr(obj(home.whatsappEnquiry).label, 30, d.home.whatsappEnquiry.label),
+        message: str(obj(home.whatsappEnquiry).message, 300, d.home.whatsappEnquiry.message),
+      },
       highlightsEnabled: bool(home.highlightsEnabled, d.home.highlightsEnabled),
       highlights: cleanHighlights(home.highlights, d.home.highlights),
       categoriesHeading: requiredStr(
