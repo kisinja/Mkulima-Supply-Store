@@ -64,7 +64,9 @@ export default async function HomePage() {
     ? { href: enquiryHref, label: enquiry.label }
     : null;
 
-  const weather = await getWeather();
+  // The weather message is only used when no banner is showing, so skip the
+  // request (and any chance of it failing) when banners are active.
+  const weather = banners.length > 0 ? null : await getWeather();
   const hero = getHeroByWeather(weather);
 
   return (
@@ -95,71 +97,71 @@ export default async function HomePage() {
       {/* Hero */}
       {banners.length > 0 ? (
         <HomeBanners banners={banners} whatsapp={whatsapp} />
-      ) : (
-        (() => {
-          const bg =
-            hero.theme === "rain"
-              ? "from-sky-950 via-blue-900 to-green-900"
-              : hero.theme === "sun"
-                ? "from-orange-900 via-amber-700 to-green-800"
-                : "from-[color:var(--green-800)] via-[color:var(--green-700)] to-[#2a5e2a]";
+      ) : (() => {
+        const bg =
+          hero.theme === "rain"
+            ? "from-sky-950 via-blue-900 to-green-900"
+            : hero.theme === "sun"
+              ? "from-orange-900 via-amber-700 to-green-800"
+              : "from-[color:var(--green-800)] via-[color:var(--green-700)] to-[#2a5e2a]";
 
-          return (
-            <section
-              className={`relative overflow-hidden bg-gradient-to-br ${bg} py-20 px-4 text-center transition-all duration-700`}
-            >
-              {/* Background Pattern */}
-              <div
-                className="absolute inset-0 opacity-[0.04]"
-                style={{
-                  backgroundImage:
-                    "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fff' fill-rule='evenodd'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/svg%3E\")",
-                }}
-              />
+        return (
+          <section
+            className={`relative overflow-hidden bg-gradient-to-br ${bg} py-20 px-4 text-center transition-all duration-700`}
+          >
+            {/* Background Pattern */}
+            <div
+              className="absolute inset-0 opacity-[0.04]"
+              style={{
+                backgroundImage:
+                  "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23fff' fill-rule='evenodd'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/svg%3E\")",
+              }}
+            />
 
-              {/* Decorative Blobs */}
-              <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-white/5 blur-3xl" />
-              <div className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-green-300/10 blur-3xl" />
+            {/* Decorative Blobs */}
+            <div className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-white/5 blur-3xl" />
+            <div className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-green-300/10 blur-3xl" />
 
-              <div className="relative mx-auto max-w-3xl">
-                {/* Weather Badge */}
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-xs font-semibold uppercase tracking-widest text-green-100 backdrop-blur">
-                  {hero.tag}
-                </div>
+            <div className="relative mx-auto max-w-3xl">
+              {/* Weather Badge */}
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-xs font-semibold uppercase tracking-widest text-green-100 backdrop-blur">
+                {hero.tag}
+              </div>
 
-                {/* Heading */}
-                <h1 className="mt-6 font-display text-4xl font-bold leading-tight text-white md:text-5xl lg:text-6xl">
-                  {hero.title}
-                </h1>
+              {/* Heading */}
+              <h1 className="mt-6 font-display text-4xl font-bold leading-tight text-white md:text-5xl lg:text-6xl">
+                {hero.title}
+              </h1>
 
-                {/* Subtitle */}
-                <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/80">
-                  {hero.subtitle}
-                </p>
+              {/* Subtitle */}
+              <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/80">
+                {hero.subtitle}
+              </p>
 
-                {/* CTA Buttons */}
-                <div className="mt-10 flex flex-wrap justify-center gap-4">
-                  <Link
-                    href={hero.cta}
-                    className="rounded-xl bg-green-500 px-8 py-3.5 font-semibold text-white shadow-xl transition-all hover:-translate-y-1 hover:bg-green-400"
+              {/* CTA Buttons */}
+              <div className="mt-10 flex flex-wrap justify-center gap-4">
+                <Link
+                  href={hero.cta}
+                  className="rounded-xl bg-green-500 px-8 py-3.5 font-semibold text-white shadow-xl transition-all hover:-translate-y-1 hover:bg-green-400"
+                >
+                  Explore Solutions →
+                </Link>
+
+                {whatsapp && (
+                  <a
+                    href={whatsapp.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2.5 rounded-xl bg-[#1ebe5d] px-8 py-3.5 font-semibold text-white shadow-xl ring-1 ring-white/25 transition-all hover:-translate-y-1 hover:bg-[#17a34f]"
                   >
-                    Explore Solutions →
-                  </Link>
+                    <WhatsAppIcon size={22} />
+                    {whatsapp.label}
+                  </a>
+                )}
+              </div>
 
-                  {whatsapp && (
-                    <a
-                      href={whatsapp.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2.5 rounded-xl bg-[#1ebe5d] px-8 py-3.5 font-semibold text-white shadow-xl ring-1 ring-white/25 transition-all hover:-translate-y-1 hover:bg-[#17a34f]"
-                    >
-                      <WhatsAppIcon size={22} />
-                      {whatsapp.label}
-                    </a>
-                  )}
-                </div>
-
-                {/* Weather Info */}
+              {/* Weather Info (only when the weather service answered) */}
+              {weather && (
                 <div className="mt-12 flex flex-wrap justify-center gap-6 text-sm text-white/70">
                   <div>🌡️ {weather.current.temperature_2m}°C</div>
 
@@ -167,11 +169,11 @@ export default async function HomePage() {
 
                   <div>💨 {weather.current.wind_speed_10m} km/h</div>
                 </div>
-              </div>
-            </section>
-          );
-        })()
-      )}
+              )}
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Highlights strip (editable in Website Settings) */}
       {settings.home.highlightsEnabled &&
