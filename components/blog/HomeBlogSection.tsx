@@ -89,7 +89,7 @@ export default async function HomeBlogSection() {
               <div className="flex flex-1 flex-col p-6">
                 {post.tags.length > 0 && (
                   <span className="mb-3 inline-block w-fit rounded-full bg-[var(--green-100)] px-3 py-1 text-xs font-medium text-[var(--green-700)]">
-                    {post.tags[0]}
+                    #{post.tags[0]}
                   </span>
                 )}
 

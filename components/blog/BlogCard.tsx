@@ -49,7 +49,7 @@ export default function BlogCard({ post }: BlogCardProps) {
                 key={tag}
                 className="text-xs px-2.5 py-1 border border-[var(--earth-300)]/60 text-[var(--earth-500)] rounded-full font-medium"
               >
-                {tag}
+                #{tag}
               </span>
             ))}
           </div>
